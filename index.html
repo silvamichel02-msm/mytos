@@ -915,6 +915,307 @@
 .signup-panel {
     display: none;
 }
+
+/* CAPA DO VISITANTE — MYTOS */
+#authCard {
+    display: none;
+}
+
+.cover-headline {
+    font-size: 32px;
+    line-height: 1.15;
+    margin: 6px 0 10px;
+}
+
+.cover-sub {
+    color: #c8e6e1;
+    font-size: 17px;
+    line-height: 1.45;
+    margin: 0 0 22px;
+}
+
+.cover-benefit {
+    background: rgba(53,198,192,0.10);
+    border: 1px solid rgba(53,198,192,0.35);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+
+.cover-benefit strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.cover-benefit span {
+    color: #b8dcd6;
+    font-size: 15px;
+}
+
+.cover-enter {
+    background: transparent;
+    color: #55ddd6;
+    border: 2px solid #35c6c0;
+}
+
+.cover-enter:hover {
+    background: rgba(53,198,192,0.14);
+}
+
+.back-to-cover {
+    display: inline-block;
+    color: #55ddd6;
+    text-decoration: none;
+    font-size: 15px;
+    margin-bottom: 14px;
+}
+
+.forgot-link {
+    width: auto;
+    display: block;
+    margin: 14px auto 0;
+    padding: 4px 8px;
+    background: none;
+    color: #55ddd6;
+    font-size: 15px;
+    font-weight: normal;
+    text-decoration: underline;
+}
+
+.forgot-link:hover {
+    background: none;
+    color: #8ff5ef;
+}
+
+.footer a {
+    color: #a9d8d8;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+.signup-label {
+    display: block;
+    margin-top: 16px;
+    color: #c8e6e1;
+    font-size: 15px;
+    text-align: left;
+}
+
+.signup-description,
+.signup-note {
+    color: #b8cccc;
+    text-align: center;
+    line-height: 1.45;
+}
+
+.signup-back {
+    display: block;
+    margin-top: 18px;
+    color: #55ddd6;
+    text-align: center;
+    text-decoration: none;
+}
+
+#recoveryPanel {
+    display: none;
+}
+
+/* TERMOS E PRIVACIDADE */
+.legal-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0,0,0,0.78);
+}
+
+.legal-dialog {
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 26px;
+    border-radius: 20px;
+    background: #0d3438;
+    border: 1px solid rgba(53,198,192,0.35);
+    color: #e6f4f2;
+    line-height: 1.55;
+}
+
+.legal-dialog h2 {
+    text-align: left;
+    margin-bottom: 6px;
+}
+
+.legal-dialog h3 {
+    color: #8ff5ef;
+    margin: 20px 0 6px;
+}
+
+.legal-dialog p,
+.legal-dialog li {
+    color: #c8e6e1;
+    font-size: 15px;
+}
+
+.legal-draft {
+    font-size: 13px;
+    color: #8fb8b4;
+}
+
+    
+/* ==========================================
+   MYTOS IA — ÍCONE FLUTUANTE ARRASTÁVEL + TELA CHEIA
+   ========================================== */
+#mytosIAFab {
+    position: fixed;
+    right: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    width: 62px;
+    height: 62px;
+    padding: 0;
+    margin: 0;
+    border: 3px solid #2dd4bf;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #0a4f4a;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 0 4px rgba(45,212,191,0.18);
+    cursor: grab;
+    z-index: 9000;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+#mytosIAFab img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+}
+#mytosIAFab:active { cursor: grabbing; }
+#mytosIAFab.mytos-ia-dragging { cursor: grabbing; box-shadow: 0 14px 34px rgba(0,0,0,0.55), 0 0 0 6px rgba(45,212,191,0.28); }
+#mytosIAFab.mytos-ia-hidden { display: none !important; }
+#mytosIAFab:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+
+#mytosIAOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    display: none;
+    flex-direction: column;
+    background: linear-gradient(180deg, #063b3a 0%, #04282b 100%);
+    color: #ffffff;
+}
+#mytosIAOverlay.open { display: flex; }
+body.mytos-ia-open { overflow: hidden; }
+.mytos-ia-header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: rgba(4,40,43,0.92);
+    border-bottom: 1px solid rgba(45,212,191,0.35);
+}
+#mytosIABack {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    color: #ffffff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+.mytos-ia-header img {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #2dd4bf;
+}
+.mytos-ia-header-text { min-width: 0; }
+.mytos-ia-header-text strong { display: block; font-size: 20px; line-height: 1.15; }
+.mytos-ia-header-text span { display: block; color: #a9d8d8; font-size: 14px; margin-top: 2px; }
+#mytosIAOverlayBody {
+    flex: 1;
+    min-height: 0;
+    width: min(860px, 100%);
+    margin: 0 auto;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+    display: flex;
+}
+#mytosIAOverlay #mytosIAArea {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    margin: 0 !important;
+    gap: 10px;
+}
+#mytosIAOverlay #mytosIAArea > h2,
+#mytosIAOverlay #mytosIAArea > p:first-of-type { display: none; }
+#mytosIAOverlay #mytosIAHistory {
+    flex: 1;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-y: auto;
+    margin: 0 !important;
+    border: 1px solid rgba(45,212,191,0.35) !important;
+    border-radius: 16px !important;
+    background: rgba(255,255,255,0.06);
+    color: #ffffff;
+}
+#mytosIAOverlay #mytosIAInput {
+    flex: none;
+    width: 100%;
+    min-height: 56px !important;
+    max-height: 120px;
+    box-sizing: border-box;
+    resize: none;
+    border-radius: 14px;
+    border: 1px solid rgba(45,212,191,0.45);
+    background: rgba(255,255,255,0.96);
+    color: #123;
+    font: inherit;
+}
+#mytosIAOverlay #mytosIASend {
+    flex: none;
+    align-self: flex-end;
+    min-width: 190px;
+    margin: 0 !important;
+    border-radius: 14px;
+    cursor: pointer;
+}
+#mytosIAOverlay #mytosIASend:disabled { opacity: 0.65; cursor: wait; }
+#mytosIAOverlay #mytosIANotice {
+    flex: none;
+    min-height: 20px;
+    margin: 0;
+    color: #a9d8d8;
+    font-size: 14px;
+}
+@media (max-width: 560px) {
+    #mytosIAOverlay #mytosIASend { width: 100%; }
+    .mytos-ia-header-text span { font-size: 13px; }
+}
+
     </style>
     
 
@@ -942,10 +1243,51 @@
         Conecte-se. Compartilhe. Pertença.
     </div>
 
+    <!-- CAPA DO VISITANTE -->
+    <section id="coverPanel" aria-label="Apresentação do Mytos">
 
-    <div class="card">
+        <h1 class="cover-headline">
+            Sua comunidade, sem ruído.
+        </h1>
 
-        <h2>
+        <p class="cover-sub">
+            Publique, converse e pertença a grupos
+            que fazem sentido para você.
+        </p>
+
+        <div class="cover-benefit">
+            <strong>👥 Comunidades</strong>
+            <span>Grupos por interesse, perto de você</span>
+        </div>
+
+        <div class="cover-benefit">
+            <strong>💬 Conversas</strong>
+            <span>Mensagens com quem importa</span>
+        </div>
+
+        <div class="cover-benefit">
+            <strong>🔔 Sem algoritmo</strong>
+            <span>Você vê quem você segue, na ordem</span>
+        </div>
+
+        <button id="coverCreate" type="button">
+            Criar conta grátis
+        </button>
+
+        <button id="coverLogin" type="button" class="cover-enter">
+            Entrar
+        </button>
+
+    </section>
+
+
+    <div class="card" id="authCard">
+
+        <a href="#" id="backToCover" class="back-to-cover">
+            ← Voltar
+        </a>
+
+        <h2 id="loginTitle">
             Entrar no Mytos
         </h2>
 
@@ -975,6 +1317,14 @@
                 type="submit"
             >
                 Entrar
+            </button>
+
+            <button
+                id="forgotPassword"
+                type="button"
+                class="forgot-link"
+            >
+                Esqueci minha senha
             </button>
 
 
@@ -1091,6 +1441,50 @@
         </div>
 
 
+        <div id="recoveryPanel">
+
+            <h2>Crie uma nova senha</h2>
+
+            <p class="signup-description">
+                Você chegou pelo link de recuperação.
+                Defina sua nova senha para continuar.
+            </p>
+
+            <form id="recoveryForm">
+
+                <input
+                    id="recoveryPassword"
+                    type="password"
+                    placeholder="Nova senha (mínimo de 6 caracteres)"
+                    autocomplete="new-password"
+                    minlength="6"
+                    required
+                >
+
+                <input
+                    id="recoveryConfirmPassword"
+                    type="password"
+                    placeholder="Confirmar nova senha"
+                    autocomplete="new-password"
+                    minlength="6"
+                    required
+                >
+
+                <div
+                    id="recoveryMessage"
+                    class="message"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+                <button id="recoverySubmit" type="submit">
+                    Salvar nova senha
+                </button>
+
+            </form>
+
+        </div>
+
         <div class="create">
 
             Ainda não tem uma conta?
@@ -1111,6 +1505,12 @@
 
     <div class="footer">
 
+        <a href="#" id="openTerms">Termos</a>
+        •
+        <a href="#" id="openPrivacy">Privacidade</a>
+
+        <br><br>
+
         © 2026 MYTOS — Rede social brasileira
 
     </div>
@@ -1122,6 +1522,84 @@
 <!-- =====================================error0
      ÁREA PRINCIPAL DO MYTOS
      ========================================== -->
+
+<!-- TERMOS E PRIVACIDADE (rascunho) -->
+<div id="legalModal" class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <div class="legal-dialog">
+
+        <div id="termsText">
+            <h2 id="legalTitle">Termos de Uso</h2>
+            <p class="legal-draft">
+                Rascunho de 27/12/2026, ainda sem revisão jurídica.
+            </p>
+            <p>
+                O MYTOS é uma rede social operada por Marcelo Michel.
+                Contato: silvamichel02@yahoo.com.br.
+            </p>
+            <h3>Quem pode usar</h3>
+            <p>
+                O cadastro é destinado a pessoas com 18 anos ou mais.
+                Você é responsável pela sua conta, pela sua senha e
+                por tudo o que publicar nela.
+            </p>
+            <h3>Regras da comunidade</h3>
+            <ul>
+                <li>Trate as pessoas com respeito: sem assédio, ódio ou ameaças.</li>
+                <li>Não publique conteúdo ilegal, fraudulento ou enganoso.</li>
+                <li>Não faça spam nem tente invadir contas ou o sistema.</li>
+                <li>Publique apenas conteúdo que você tem direito de compartilhar.</li>
+            </ul>
+            <p>
+                Conteúdo ou contas que quebrarem estas regras podem ser
+                removidos ou suspensos.
+            </p>
+            <h3>O serviço</h3>
+            <p>
+                O MYTOS está em desenvolvimento e pode mudar, pausar ou
+                encerrar recursos. Não garantimos disponibilidade contínua.
+            </p>
+        </div>
+
+        <div id="privacyText" style="display:none">
+            <h2>Política de Privacidade</h2>
+            <p class="legal-draft">
+                Rascunho de 27/12/2026, ainda sem revisão jurídica.
+            </p>
+            <p>
+                Responsável pelo MYTOS: Marcelo Michel.
+                Contato: silvamichel02@yahoo.com.br.
+            </p>
+            <h3>Dados que coletamos</h3>
+            <p>
+                Dados de cadastro e perfil (nome, nome de usuário,
+                data de nascimento, e-mail, foto e bio) e o conteúdo
+                que você publica ou envia na plataforma, como posts,
+                comentários e mensagens.
+            </p>
+            <h3>Para que usamos</h3>
+            <p>
+                Para criar e proteger sua conta, mostrar seu perfil e
+                suas publicações, permitir conversas e comunidades e
+                manter a segurança da plataforma. Não vendemos seus dados.
+            </p>
+            <h3>Quem processa</h3>
+            <p>
+                Usamos o Supabase para autenticação e banco de dados.
+                Seus dados ficam armazenados nos servidores desse provedor.
+            </p>
+            <h3>Seus direitos (LGPD)</h3>
+            <p>
+                Você pode pedir acesso, correção ou exclusão dos seus
+                dados pessoais pelo e-mail de contato acima.
+            </p>
+        </div>
+
+        <button id="closeLegal" type="button">
+            Fechar
+        </button>
+
+    </div>
+</div>
 
 <div id="app">
 
@@ -1628,11 +2106,33 @@
 
     </main>
 
+    <!-- MYTOS IA — ÍCONE FLUTUANTE (só aparece logado, pois fica dentro de #app) -->
+    <button id="mytosIAFab" type="button" aria-label="Abrir MYTOS IA" title="MYTOS IA — toque para abrir, arraste para mover">
+        <img src="mytos-ia.png" alt="" aria-hidden="true" draggable="false">
+    </button>
+
+    <!-- MYTOS IA — TELA CHEIA (a área existente é movida para cá pelo script) -->
+    <div id="mytosIAOverlay" role="dialog" aria-modal="true" aria-label="MYTOS IA" aria-hidden="true">
+        <div class="mytos-ia-header">
+            <button id="mytosIABack" type="button" aria-label="Voltar">←</button>
+            <img src="mytos-ia.png" alt="" aria-hidden="true" draggable="false">
+            <div class="mytos-ia-header-text">
+                <strong>MYTOS IA</strong>
+                <span>Aprenda, crie e descubra novas ideias</span>
+            </div>
+        </div>
+        <div id="mytosIAOverlayBody"></div>
+    </div>
+
 </div>
 
 
 
 <script>
+
+/* Link de recuperação de senha vindo do e-mail */
+window.__mytosRecovery =
+    /type=recovery/.test(window.location.hash);
 
 
 /* ==========================================
@@ -3890,7 +4390,8 @@ if (profile.avatar_url) {
             if (
                 data &&
                 data.session &&
-                data.session.user
+                data.session.user &&
+                !window.__mytosRecovery
             ) {
 
                 await showApp(
@@ -4188,6 +4689,9 @@ function calculateAge(birthDate) {
 createAccount.addEventListener("click", function (event) {
     event.preventDefault();
 
+    document.getElementById("coverPanel").style.display = "none";
+    document.getElementById("authCard").style.display = "block";
+    document.getElementById("loginTitle").style.display = "none";
     form.style.display = "none";
     signupPanel.style.display = "block";
     createArea.style.display = "none";
@@ -4204,6 +4708,7 @@ signupBack.addEventListener("click", function (event) {
     event.preventDefault();
 
     signupPanel.style.display = "none";
+    document.getElementById("loginTitle").style.display = "block";
     form.style.display = "block";
     createArea.style.display = "block";
 
@@ -4347,6 +4852,218 @@ signupForm.addEventListener("submit", async function (event) {
     }
 });
 
+
+
+
+/* ==========================================
+   CAPA DO VISITANTE — MYTOS
+   ========================================== */
+
+const coverPanel = document.getElementById("coverPanel");
+const authCard = document.getElementById("authCard");
+const loginTitle = document.getElementById("loginTitle");
+const recoveryPanel = document.getElementById("recoveryPanel");
+
+function showCover() {
+    authCard.style.display = "none";
+    coverPanel.style.display = "block";
+}
+
+function showLogin() {
+    coverPanel.style.display = "none";
+    authCard.style.display = "block";
+    recoveryPanel.style.display = "none";
+    signupPanel.style.display = "none";
+    loginTitle.style.display = "block";
+    form.style.display = "block";
+    createArea.style.display = "block";
+    emailInput.focus();
+}
+
+document.getElementById("coverLogin")
+    .addEventListener("click", showLogin);
+
+document.getElementById("coverCreate")
+    .addEventListener("click", function () {
+        createAccount.click();
+    });
+
+document.getElementById("backToCover")
+    .addEventListener("click", function (event) {
+        event.preventDefault();
+        showCover();
+    });
+
+/* ESQUECI MINHA SENHA */
+
+document.getElementById("forgotPassword")
+    .addEventListener("click", async function () {
+
+        const email = emailInput.value.trim();
+
+        if (!email) {
+            message.textContent =
+                "Digite seu e-mail no campo acima e toque em \"Esqueci minha senha\" de novo.";
+            message.className = "message error";
+            emailInput.focus();
+            return;
+        }
+
+        this.disabled = true;
+
+        try {
+            const { error } =
+                await supabaseClient.auth.resetPasswordForEmail(
+                    email,
+                    {
+                        redirectTo:
+                            window.location.origin +
+                            window.location.pathname
+                    }
+                );
+
+            if (error) {
+                throw error;
+            }
+
+            message.textContent =
+                "Se houver uma conta com esse e-mail, enviamos um link para você criar uma nova senha. Confira também a caixa de spam.";
+            message.className = "message success";
+
+        } catch (error) {
+            console.error("Erro ao pedir recuperação:", error);
+            message.textContent =
+                "Não foi possível enviar o link agora. Confira o e-mail e tente de novo em instantes.";
+            message.className = "message error";
+
+        } finally {
+            this.disabled = false;
+        }
+    });
+
+/* TERMOS E PRIVACIDADE */
+
+const legalModal = document.getElementById("legalModal");
+
+function openLegal(which) {
+    document.getElementById("termsText").style.display =
+        which === "terms" ? "block" : "none";
+    document.getElementById("privacyText").style.display =
+        which === "privacy" ? "block" : "none";
+    legalModal.style.display = "flex";
+}
+
+function closeLegal() {
+    legalModal.style.display = "none";
+}
+
+document.getElementById("openTerms")
+    .addEventListener("click", function (event) {
+        event.preventDefault();
+        openLegal("terms");
+    });
+
+document.getElementById("openPrivacy")
+    .addEventListener("click", function (event) {
+        event.preventDefault();
+        openLegal("privacy");
+    });
+
+document.getElementById("closeLegal")
+    .addEventListener("click", closeLegal);
+
+legalModal.addEventListener("click", function (event) {
+    if (event.target === legalModal) {
+        closeLegal();
+    }
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closeLegal();
+    }
+});
+
+/* NOVA SENHA PELO LINK DO E-MAIL */
+
+if (window.__mytosRecovery) {
+    coverPanel.style.display = "none";
+    authCard.style.display = "block";
+    document.getElementById("backToCover").style.display = "none";
+    loginTitle.style.display = "none";
+    form.style.display = "none";
+    signupPanel.style.display = "none";
+    createArea.style.display = "none";
+    recoveryPanel.style.display = "block";
+}
+
+document.getElementById("recoveryForm")
+    .addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const recoveryMessage =
+            document.getElementById("recoveryMessage");
+        const recoverySubmit =
+            document.getElementById("recoverySubmit");
+        const newPassword =
+            document.getElementById("recoveryPassword").value;
+        const confirmPassword =
+            document.getElementById("recoveryConfirmPassword").value;
+
+        function showRecoveryError(text) {
+            recoveryMessage.textContent = text;
+            recoveryMessage.className = "message error";
+        }
+
+        if (newPassword.length < 6) {
+            showRecoveryError("A senha deve ter pelo menos 6 caracteres.");
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showRecoveryError("As senhas não coincidem.");
+            return;
+        }
+
+        recoverySubmit.disabled = true;
+        recoverySubmit.textContent = "Salvando...";
+
+        try {
+            const { data, error } =
+                await supabaseClient.auth.updateUser({
+                    password: newPassword
+                });
+
+            if (error) {
+                throw error;
+            }
+
+            window.__mytosRecovery = false;
+            history.replaceState(
+                null, "", window.location.pathname
+            );
+
+            recoveryMessage.textContent =
+                "Senha alterada! Abrindo o MYTOS...";
+            recoveryMessage.className = "message success";
+
+            if (data && data.user) {
+                await showApp(data.user);
+            } else {
+                showLogin();
+            }
+
+        } catch (error) {
+            console.error("Erro ao trocar a senha:", error);
+            showRecoveryError(
+                "Não foi possível trocar a senha. O link pode ter expirado: volte e peça um novo em \"Esqueci minha senha\"."
+            );
+
+        } finally {
+            recoverySubmit.disabled = false;
+            recoverySubmit.textContent = "Salvar nova senha";
+        }
+    });
 
 
       /* ==========================================
@@ -5464,6 +6181,12 @@ publishPostButton.addEventListener(
                 loginContainer.style.display =
                     "block";
 
+                document.getElementById("coverPanel").style.display =
+                    "block";
+
+                document.getElementById("authCard").style.display =
+                    "none";
+
 
                 emailInput.value =
                     "";
@@ -6459,6 +7182,159 @@ try {
 
 </script>
 
+
+
+<script>
+/* ==========================================
+   MYTOS IA — ÍCONE FLUTUANTE ARRASTÁVEL + TELA CHEIA
+   Reaproveita a área/lógica existentes (#mytosIAArea e a
+   chamada à Edge Function), só mudando onde ela aparece.
+   ========================================== */
+(function () {
+    var fab = document.getElementById("mytosIAFab");
+    var overlay = document.getElementById("mytosIAOverlay");
+    var overlayBody = document.getElementById("mytosIAOverlayBody");
+    var area = document.getElementById("mytosIAArea");
+    var back = document.getElementById("mytosIABack");
+    if (!fab || !overlay || !overlayBody || !area || !back) return;
+
+    /* Move a área existente (com histórico, campo e listeners) para a tela cheia */
+    overlayBody.appendChild(area);
+
+    function scrollHistoryToEnd() {
+        var history = document.getElementById("mytosIAHistory");
+        if (history) history.scrollTop = history.scrollHeight;
+    }
+
+    function openIA() {
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+        fab.classList.add("mytos-ia-hidden");
+        document.body.classList.add("mytos-ia-open");
+        requestAnimationFrame(scrollHistoryToEnd);
+        if (window.innerWidth > 700) {
+            var input = document.getElementById("mytosIAInput");
+            if (input) setTimeout(function () { input.focus(); }, 80);
+        }
+    }
+
+    function closeIA() {
+        overlay.classList.remove("open");
+        overlay.setAttribute("aria-hidden", "true");
+        fab.classList.remove("mytos-ia-hidden");
+        document.body.classList.remove("mytos-ia-open");
+        fab.focus({ preventScroll: true });
+    }
+
+    back.addEventListener("click", closeIA);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && overlay.classList.contains("open")) closeIA();
+    });
+
+    /* Botão ✨ MYTOS IA do menu abre a mesma tela cheia.
+       O clone remove o listener antigo (que abria o painel). */
+    var navButton = document.getElementById("navMytosIA");
+    if (navButton) {
+        var navClone = navButton.cloneNode(true);
+        navButton.replaceWith(navClone);
+        navClone.addEventListener("click", openIA);
+    }
+
+    /* ---------- Arrastar (touch + mouse), sem sair da tela ---------- */
+    var STORAGE_KEY = "mytosIAFabPosition";
+    var drag = null;
+    var suppressClick = false;
+
+    function fabSize() { return fab.offsetWidth || 62; }
+
+    function clampPosition(left, top) {
+        var size = fabSize();
+        var maxLeft = Math.max(8, window.innerWidth - size - 8);
+        var maxTop = Math.max(8, window.innerHeight - size - 8);
+        return {
+            left: Math.min(Math.max(8, left), maxLeft),
+            top: Math.min(Math.max(8, top), maxTop)
+        };
+    }
+
+    function setPosition(left, top, save) {
+        var pos = clampPosition(left, top);
+        fab.style.left = pos.left + "px";
+        fab.style.top = pos.top + "px";
+        fab.style.right = "auto";
+        fab.style.bottom = "auto";
+        if (save) {
+            try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(pos)); } catch (e) {}
+        }
+        return pos;
+    }
+
+    /* Lembrar a posição na sessão */
+    try {
+        var saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && isFinite(saved.left) && isFinite(saved.top)) {
+            setPosition(saved.left, saved.top, false);
+        }
+    } catch (e) {}
+
+    window.addEventListener("resize", function () {
+        if (fab.style.left) {
+            setPosition(parseFloat(fab.style.left), parseFloat(fab.style.top), false);
+        }
+    });
+
+    fab.addEventListener("pointerdown", function (event) {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        var rect = fab.getBoundingClientRect();
+        drag = {
+            id: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            origLeft: rect.left,
+            origTop: rect.top,
+            moved: false
+        };
+        try { fab.setPointerCapture(event.pointerId); } catch (e) {}
+    });
+
+    fab.addEventListener("pointermove", function (event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        var dx = event.clientX - drag.startX;
+        var dy = event.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) > 8) {
+            drag.moved = true;
+            fab.classList.add("mytos-ia-dragging");
+        }
+        if (drag.moved) {
+            event.preventDefault();
+            setPosition(drag.origLeft + dx, drag.origTop + dy, false);
+        }
+    });
+
+    function endDrag(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        var wasMoved = drag.moved;
+        drag = null;
+        fab.classList.remove("mytos-ia-dragging");
+        try { fab.releasePointerCapture(event.pointerId); } catch (e) {}
+        if (wasMoved) {
+            /* Arrastou: salva a posição e NÃO abre a IA ao soltar */
+            var rect = fab.getBoundingClientRect();
+            setPosition(rect.left, rect.top, true);
+            suppressClick = true;
+            setTimeout(function () { suppressClick = false; }, 350);
+        }
+    }
+    fab.addEventListener("pointerup", endDrag);
+    fab.addEventListener("pointercancel", endDrag);
+    fab.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+
+    fab.addEventListener("click", function () {
+        if (suppressClick) return; /* foi arrasto, não toque */
+        openIA();
+    });
+})();
+</script>
 
 </body>
 
