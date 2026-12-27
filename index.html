@@ -3473,36 +3473,50 @@ window.loadFriends = async function () {
             throw profilesError;
         }
 const {
-    data: acceptedRequests,
-    error: acceptedError
+    data: myRequests,
+    error: myRequestsError
 } = await supabaseClient
     .from("friend_requests")
-    .select("sender_id, receiver_id")
-    .eq("status", "accepted")
+    .select("id, sender_id, receiver_id, status")
     .or(
         `sender_id.eq.${user.id},receiver_id.eq.${user.id}`
     );
 
-if (acceptedError) {
-    throw acceptedError;
+if (myRequestsError) {
+    throw myRequestsError;
 }
 
-const confirmedFriendIds = new Set(
-    (acceptedRequests || []).map(request =>
-        request.sender_id === user.id
-            ? request.receiver_id
-            : request.sender_id
-    )
-);
+/* Estado da relação com cada pessoa, para o botão certo:
+   accepted = já é amigo; pending = solicitação em aberto
+   (enviada por mim ou recebida); rejected = pode tentar de novo. */
+const relationshipByUserId = new Map();
 
-const visibleProfiles = (profiles || []).filter(
-    profile => !confirmedFriendIds.has(profile.id)
-);
+(myRequests || []).forEach(request => {
+    const otherId = request.sender_id === user.id
+        ? request.receiver_id
+        : request.sender_id;
+
+    const priority =
+        (request.status === "accepted" ? 30 :
+         request.status === "pending" ? 20 : 10) +
+        (request.receiver_id === user.id ? 1 : 0);
+
+    const existing = relationshipByUserId.get(otherId);
+
+    if (!existing || priority > existing.priority) {
+        relationshipByUserId.set(otherId, {
+            request: request,
+            priority: priority
+        });
+    }
+});
+
+const visibleProfiles = profiles || [];
         friendsList.replaceChildren();
 
         if (visibleProfiles.length === 0) {
     friendsList.textContent =
-        "Não há novas pessoas para adicionar no momento.";
+        "Não há pessoas para mostrar no momento.";
     return;
 }
 
@@ -3571,63 +3585,258 @@ const visibleProfiles = (profiles || []).filter(
 
             details.appendChild(fullName);
             details.appendChild(username);
+            details.style.flex = "1";
+            details.style.minWidth = "0";
 
             card.appendChild(avatar);
             card.appendChild(details);
-            const addFriendButton = document.createElement("button");
+            const actionArea = document.createElement("div");
+            actionArea.style.cssText =
+                "margin-left:auto;display:flex;gap:8px;" +
+                "align-items:center;flex-shrink:0;";
+            card.appendChild(actionArea);
 
-addFriendButton.textContent = "Adicionar amigo";
-addFriendButton.style.padding = "8px 12px";
-addFriendButton.style.borderRadius = "8px";
-addFriendButton.style.border = "none";
-addFriendButton.style.background = "#2ecc71";
-addFriendButton.style.color = "#ffffff";
-addFriendButton.style.cursor = "pointer";
+            function makeActionButton(text, background, color, border) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = text;
+                button.style.cssText =
+                    "width:auto;margin:0;padding:8px 12px;" +
+                    "border-radius:8px;border:" + (border || "none") + ";" +
+                    "background:" + background + ";color:" + color + ";" +
+                    "font-size:14px;white-space:nowrap;";
+                return button;
+            }
 
-addFriendButton.addEventListener("click", async function () {
-    addFriendButton.disabled = true;
-    addFriendButton.textContent = "Enviando...";
+            function showStateButton(text, background, color, border) {
+                const button = makeActionButton(
+                    text, background, color, border
+                );
+                button.disabled = true;
+                button.style.cursor = "default";
+                button.style.opacity = "0.85";
+                actionArea.replaceChildren(button);
+                return button;
+            }
 
-    try {
-        const { error } = await supabaseClient
-            .from("friend_requests")
-            .insert({
-                sender_id: user.id,
-                receiver_id: profile.id,
-                status: "pending"
-            });
+            function showFriendsState() {
+                showStateButton(
+                    "✓ Amigos",
+                    "rgba(46,204,113,0.15)",
+                    "#7ee2a8",
+                    "1px solid rgba(46,204,113,0.5)"
+                );
+            }
 
-        if (error) {
-            if (error.code === "23505") {
-                alert("Você já enviou uma solicitação para este usuário.");
+            function showSentState() {
+                showStateButton(
+                    "Solicitação enviada",
+                    "rgba(255,255,255,0.10)",
+                    "#a9d8d8",
+                    "1px solid rgba(255,255,255,0.25)"
+                );
+            }
+
+            async function refreshRelationshipState() {
+                const { data: rows, error: rowsError } =
+                    await supabaseClient
+                        .from("friend_requests")
+                        .select("id, sender_id, receiver_id, status")
+                        .or(
+                            "and(sender_id.eq." + user.id +
+                            ",receiver_id.eq." + profile.id + ")," +
+                            "and(sender_id.eq." + profile.id +
+                            ",receiver_id.eq." + user.id + ")"
+                        );
+
+                if (rowsError || !rows || rows.length === 0) {
+                    return false;
+                }
+
+                const accepted = rows.find(
+                    row => row.status === "accepted"
+                );
+                if (accepted) {
+                    showFriendsState();
+                    return true;
+                }
+
+                const pendingReceived = rows.find(row =>
+                    row.status === "pending" &&
+                    row.receiver_id === user.id
+                );
+                if (pendingReceived) {
+                    showReceivedState(pendingReceived);
+                    return true;
+                }
+
+                const pendingSent = rows.find(row =>
+                    row.status === "pending" &&
+                    row.sender_id === user.id
+                );
+                if (pendingSent) {
+                    showSentState();
+                    return true;
+                }
+
+                return false;
+            }
+
+            function showAddState() {
+                const addFriendButton = makeActionButton(
+                    "Adicionar amigo", "#2ecc71", "#ffffff"
+                );
+                addFriendButton.style.cursor = "pointer";
+                actionArea.replaceChildren(addFriendButton);
+
+                addFriendButton.addEventListener("click", async function () {
+                    addFriendButton.disabled = true;
+                    addFriendButton.textContent = "Enviando...";
+
+                    try {
+                        const { error } = await supabaseClient
+                            .from("friend_requests")
+                            .insert({
+                                sender_id: user.id,
+                                receiver_id: profile.id,
+                                status: "pending"
+                            });
+
+                        if (!error) {
+                            showSentState();
+                            return;
+                        }
+
+                        if (error.code === "23505") {
+                            /* Já existe relação (ex.: solicitação antiga
+                               recusada). Se foi recusada, reabre como
+                               pendente; senão mostra o estado real. */
+                            const { data: revived } = await supabaseClient
+                                .from("friend_requests")
+                                .update({ status: "pending" })
+                                .eq("sender_id", user.id)
+                                .eq("receiver_id", profile.id)
+                                .eq("status", "rejected")
+                                .select("id");
+
+                            if (revived && revived.length > 0) {
+                                showSentState();
+                                return;
+                            }
+
+                            if (await refreshRelationshipState()) {
+                                return;
+                            }
+                        }
+
+                        console.error(
+                            "Erro ao enviar solicitação:", error
+                        );
+                        addFriendButton.disabled = false;
+                        addFriendButton.textContent = "Tentar de novo";
+                    } catch (error) {
+                        console.error("Erro inesperado:", error);
+                        addFriendButton.disabled = false;
+                        addFriendButton.textContent = "Tentar de novo";
+                    }
+                });
+            }
+
+            function showReceivedState(request) {
+                const acceptButton = makeActionButton(
+                    "Aceitar", "#2ecc71", "#ffffff"
+                );
+                acceptButton.style.cursor = "pointer";
+
+                const rejectButton = makeActionButton(
+                    "Recusar",
+                    "transparent",
+                    "#ff9a9a",
+                    "1px solid rgba(255,120,120,0.45)"
+                );
+                rejectButton.style.cursor = "pointer";
+
+                actionArea.replaceChildren(acceptButton, rejectButton);
+
+                async function updateRequest(newStatus, button) {
+                    acceptButton.disabled = true;
+                    rejectButton.disabled = true;
+                    button.textContent = "Processando...";
+
+                    try {
+                        const { data: updated, error } =
+                            await supabaseClient
+                                .from("friend_requests")
+                                .update({ status: newStatus })
+                                .eq("id", request.id)
+                                .eq("receiver_id", user.id)
+                                .eq("status", "pending")
+                                .select("id");
+
+                        if (error) throw error;
+
+                        if (!updated || updated.length === 0) {
+                            if (await refreshRelationshipState()) return;
+                            throw new Error(
+                                "Solicitação não encontrada."
+                            );
+                        }
+
+                        if (newStatus === "accepted") {
+                            showFriendsState();
+                            if (typeof window.loadConfirmedFriends === "function") {
+                                window.loadConfirmedFriends();
+                            }
+                        } else {
+                            showAddState();
+                        }
+
+                        if (typeof window.loadReceivedRequests === "function") {
+                            window.loadReceivedRequests();
+                        }
+                    } catch (error) {
+                        console.error(
+                            "Erro ao atualizar solicitação:", error
+                        );
+                        acceptButton.disabled = false;
+                        rejectButton.disabled = false;
+                        acceptButton.textContent = "Aceitar";
+                        rejectButton.textContent = "Recusar";
+                    }
+                }
+
+                acceptButton.addEventListener("click", function () {
+                    updateRequest("accepted", acceptButton);
+                });
+
+                rejectButton.addEventListener("click", function () {
+                    updateRequest("rejected", rejectButton);
+                });
+            }
+
+            const relationshipEntry =
+                relationshipByUserId.get(profile.id);
+            const relationship = relationshipEntry
+                ? relationshipEntry.request
+                : null;
+
+            if (relationship && relationship.status === "accepted") {
+                showFriendsState();
+            } else if (
+                relationship &&
+                relationship.status === "pending" &&
+                relationship.receiver_id === user.id
+            ) {
+                showReceivedState(relationship);
+            } else if (
+                relationship &&
+                relationship.status === "pending" &&
+                relationship.sender_id === user.id
+            ) {
+                showSentState();
             } else {
-    console.error("Erro ao enviar solicitação:", error);
-
-    alert(
-        "Erro ao enviar solicitação:\n" +
-        error.code + "\n" +
-        error.message
-    );
-}
-
-            addFriendButton.disabled = false;
-            addFriendButton.textContent = "Adicionar amigo";
-            return;
-        }
-
-        addFriendButton.textContent = "Solicitação enviada";
-        alert("Solicitação de amizade enviada!");
-
-    } catch (error) {
-        console.error("Erro inesperado:", error);
-        alert("Ocorreu um erro ao enviar a solicitação.");
-
-        addFriendButton.disabled = false;
-        addFriendButton.textContent = "Adicionar amigo";
-    }
-});
-
-card.appendChild(addFriendButton);
+                showAddState();
+            }
 
             friendsList.appendChild(card);
         });
