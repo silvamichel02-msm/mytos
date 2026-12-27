@@ -1565,7 +1565,88 @@ body.mytos-ia-open { overflow: hidden; }
     .community-avatar { width: 76px; height: 76px; margin-top: -38px; font-size: 32px; }
     #communityDetailName { font-size: 24px; }
 }
-    </style>
+    
+/* ==========================================
+   SINO DE NOTIFICAÇÕES — MYTOS
+   ========================================== */
+#mobileBell, #navNotifications { position: relative; }
+.mytos-bell-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e53935;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 19px;
+    text-align: center;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.45);
+    pointer-events: none;
+}
+#navNotifications .mytos-bell-badge { top: 2px; right: 6px; }
+.mytos-bell-badge[hidden] { display: none; }
+
+#notificationsList { display: flex; flex-direction: column; gap: 8px; }
+.notification-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid rgba(45,212,191,0.22);
+    border-radius: 14px;
+    background: rgba(10,70,68,0.55);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.notification-item.unread {
+    background: rgba(53,198,192,0.20);
+    border-color: rgba(53,198,192,0.65);
+}
+.notification-avatar {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #35c6c0;
+    color: #062b2c;
+    font-weight: 800;
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.notification-text { flex: 1; min-width: 0; line-height: 1.35; }
+.notification-text strong { color: #8ff5ef; }
+.notification-time {
+    display: block;
+    margin-top: 2px;
+    font-size: 12.5px;
+    opacity: 0.75;
+}
+.notification-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #35c6c0;
+}
+.notifications-empty {
+    padding: 22px 14px;
+    text-align: center;
+    opacity: 0.9;
+    line-height: 1.5;
+}
+</style>
     
 
 </head>
@@ -1978,7 +2059,7 @@ body.mytos-ia-open { overflow: hidden; }
             type="button"
             aria-label="Notificações"
             title="Notificações"
-        >🔔</button>
+        >🔔<span id="mobileBellBadge" class="mytos-bell-badge" hidden></span></button>
                 <nav
             class="mytos-nav"
             aria-label="Navegação principal"
@@ -2029,7 +2110,7 @@ body.mytos-ia-open { overflow: hidden; }
     type="button"
     class="mytos-nav-button"
 >
-    🔔 Notificações
+    🔔 Notificações<span id="navNotificationsBadge" class="mytos-bell-badge" hidden></span>
 </button>
         </nav>
 
@@ -2234,6 +2315,14 @@ body.mytos-ia-open { overflow: hidden; }
 
 </div>
 <!-- FIM DA ÁREA MYTOS IA -->
+<!-- ÁREA DE NOTIFICAÇÕES DO MYTOS -->
+<div id="notificationsArea" style="display: none; margin-top: 20px;">
+    <div id="notificationsList">
+        <p class="notifications-empty">Carregando notificações...</p>
+    </div>
+</div>
+<!-- FIM DA ÁREA DE NOTIFICAÇÕES -->
+
     </section>
 
 
@@ -8295,6 +8384,398 @@ try {
         }
     }
     window.mytosUploadCommunityCover = uploadCover;
+})();
+</script>
+
+<script>
+/* ==========================================
+   SINO DE NOTIFICAÇÕES — MYTOS
+   Curtida, comentário, amizade e mensagem.
+   Sem a tabela no Supabase, nada quebra:
+   o sino abre uma tela vazia amigável.
+   ========================================== */
+(function () {
+    var state = {
+        userId: null,
+        channel: null,
+        open: false,
+        loading: false
+    };
+    window.mytosNotificationsState = state;
+
+    var ACTIONS = {
+        like: "curtiu sua publicação ❤️",
+        comment: "comentou na sua publicação 💬",
+        friend_request: "quer ser seu amigo 👥",
+        friend_accepted: "aceitou seu pedido de amizade 🎉",
+        message: "enviou uma mensagem 💬"
+    };
+    var TARGETS = {
+        like: "navHome",
+        comment: "navHome",
+        friend_request: "navFriends",
+        friend_accepted: "navFriends",
+        message: "navMessages"
+    };
+
+    function client() {
+        return window.supabaseClient || null;
+    }
+
+    function relativeTime(iso) {
+        if (typeof window.mytosRelativeTime === "function") {
+            try { return window.mytosRelativeTime(iso); } catch (e) {}
+        }
+        var diff = Date.now() - new Date(iso).getTime();
+        var min = Math.floor(diff / 60000);
+        if (min < 1) return "agora mesmo";
+        if (min < 60) return "há " + min + " min";
+        var h = Math.floor(min / 60);
+        if (h < 24) return "há " + h + "h";
+        var d = Math.floor(h / 24);
+        return d === 1 ? "há 1 dia" : "há " + d + " dias";
+    }
+
+    function setBadge(count) {
+        ["mobileBellBadge", "navNotificationsBadge"].forEach(function (id) {
+            var badge = document.getElementById(id);
+            if (!badge) return;
+            if (count > 0) {
+                badge.textContent = count > 99 ? "99+" : String(count);
+                badge.hidden = false;
+            } else {
+                badge.textContent = "";
+                badge.hidden = true;
+            }
+        });
+    }
+    window.mytosSetNotificationsBadge = setBadge;
+
+    function tableMissing(error) {
+        if (!error) return false;
+        var msg = String(error.message || "");
+        return error.code === "42P01" || error.code === "PGRST205" ||
+            msg.indexOf("notifications") !== -1;
+    }
+
+    async function currentUser() {
+        var supabase = client();
+        if (!supabase) return null;
+        try {
+            var result = await supabase.auth.getSession();
+            var session = result && result.data && result.data.session;
+            return session ? session.user : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function refreshBadge() {
+        var supabase = client();
+        if (!supabase || !state.userId) { setBadge(0); return 0; }
+        try {
+            var result = await supabase
+                .from("notifications")
+                .select("id", { count: "exact", head: true })
+                .eq("user_id", state.userId)
+                .eq("is_read", false);
+            if (result.error) { setBadge(0); return 0; }
+            var count = result.count || 0;
+            setBadge(count);
+            return count;
+        } catch (e) {
+            setBadge(0);
+            return 0;
+        }
+    }
+    window.mytosRefreshNotificationsBadge = refreshBadge;
+
+    function emptyMessage(list, text) {
+        list.replaceChildren();
+        var p = document.createElement("p");
+        p.className = "notifications-empty";
+        p.textContent = text;
+        list.appendChild(p);
+    }
+
+    function renderNotifications(list, notifications, profilesMap) {
+        if (!notifications.length) {
+            emptyMessage(list,
+                "Nenhuma notificação por aqui ainda. 🔔\n" +
+                "Quando alguém curtir, comentar, pedir amizade " +
+                "ou mandar mensagem, aparece aqui.");
+            return;
+        }
+        list.replaceChildren();
+        notifications.forEach(function (notification) {
+            var profile = profilesMap.get(notification.actor_id) || {};
+            var name = profile.full_name || profile.username || "Alguém";
+
+            var item = document.createElement("button");
+            item.type = "button";
+            item.className = "notification-item" +
+                (notification.is_read ? "" : " unread");
+
+            var avatar;
+            if (profile.avatar_url) {
+                avatar = document.createElement("img");
+                avatar.className = "notification-avatar";
+                avatar.src = profile.avatar_url;
+                avatar.alt = "";
+            } else {
+                avatar = document.createElement("span");
+                avatar.className = "notification-avatar";
+                avatar.textContent =
+                    name.trim().charAt(0).toUpperCase() || "?";
+            }
+
+            var text = document.createElement("span");
+            text.className = "notification-text";
+            var strong = document.createElement("strong");
+            strong.textContent = name;
+            text.appendChild(strong);
+            text.appendChild(document.createTextNode(
+                " " + (ACTIONS[notification.type] ||
+                       "interagiu com você")));
+            var time = document.createElement("span");
+            time.className = "notification-time";
+            time.textContent = relativeTime(notification.created_at);
+            text.appendChild(time);
+
+            item.appendChild(avatar);
+            item.appendChild(text);
+            if (!notification.is_read) {
+                var dot = document.createElement("span");
+                dot.className = "notification-dot";
+                item.appendChild(dot);
+            }
+
+            item.addEventListener("click", function () {
+                var targetId = TARGETS[notification.type];
+                var target = targetId &&
+                    document.getElementById(targetId);
+                if (target) target.click();
+            });
+
+            list.appendChild(item);
+        });
+    }
+
+    async function loadNotifications() {
+        var list = document.getElementById("notificationsList");
+        var supabase = client();
+        if (!list || !supabase || state.loading) return;
+        state.loading = true;
+        try {
+            var user = await currentUser();
+            if (!user) {
+                emptyMessage(list,
+                    "Entre na sua conta para ver suas notificações.");
+                return;
+            }
+            state.userId = user.id;
+
+            var result = await supabase
+                .from("notifications")
+                .select("id, actor_id, type, post_id, " +
+                        "conversation_id, is_read, created_at")
+                .eq("user_id", user.id)
+                .order("created_at", { ascending: false })
+                .limit(50);
+
+            if (result.error) {
+                /* Tabela ainda não criada: tela vazia amigável */
+                if (!tableMissing(result.error)) {
+                    console.error("Erro ao carregar notificações:",
+                                  result.error);
+                }
+                emptyMessage(list,
+                    "Nenhuma notificação por aqui ainda. 🔔\n" +
+                    "Quando alguém curtir, comentar, pedir amizade " +
+                    "ou mandar mensagem, aparece aqui.");
+                setBadge(0);
+                return;
+            }
+
+            var notifications = result.data || [];
+            var actorIds = [];
+            notifications.forEach(function (n) {
+                if (n.actor_id && actorIds.indexOf(n.actor_id) === -1) {
+                    actorIds.push(n.actor_id);
+                }
+            });
+
+            var profilesMap = new Map();
+            if (actorIds.length) {
+                var profilesResult = await supabase
+                    .from("profiles")
+                    .select("id, full_name, username, avatar_url")
+                    .in("id", actorIds);
+                (profilesResult.data || []).forEach(function (profile) {
+                    profilesMap.set(profile.id, profile);
+                });
+            }
+
+            renderNotifications(list, notifications, profilesMap);
+
+            /* Abrir a tela marca como lidas (o destaque da lista
+               continua mostrando o que era novo) */
+            var hasUnread = notifications.some(function (n) {
+                return !n.is_read;
+            });
+            if (hasUnread) {
+                var updateResult = await supabase
+                    .from("notifications")
+                    .update({ is_read: true })
+                    .eq("user_id", user.id)
+                    .eq("is_read", false);
+                if (!updateResult.error) setBadge(0);
+                else refreshBadge();
+            } else {
+                setBadge(0);
+            }
+        } catch (error) {
+            console.error("Erro ao carregar notificações:", error);
+            emptyMessage(list,
+                "Não foi possível carregar agora. " +
+                "Tente de novo em instantes.");
+        } finally {
+            state.loading = false;
+        }
+    }
+    window.mytosLoadNotifications = loadNotifications;
+
+    function openNotifications() {
+        var panel = document.getElementById("navFeaturePanel");
+        var area = document.getElementById("notificationsArea");
+        if (!panel || !area) return;
+
+        document.querySelectorAll(".mytos-nav-button")
+            .forEach(function (btn) { btn.classList.remove("active"); });
+        var navButton = document.getElementById("navNotifications");
+        if (navButton) navButton.classList.add("active");
+        document.body.dataset.mytosTab = "navNotifications";
+
+        var mainGrid = document.querySelector("main.app-grid");
+        if (mainGrid) mainGrid.style.display = "none";
+        panel.style.display = "block";
+
+        var title = document.getElementById("navFeatureTitle");
+        var description =
+            document.getElementById("navFeatureDescription");
+        if (title) {
+            title.style.display = "";
+            title.textContent = "Notificações";
+        }
+        if (description) {
+            description.style.display = "";
+            description.textContent =
+                "Curtidas, comentários, amizades e mensagens.";
+        }
+
+        ["friendsArea", "communitiesArea", "messagesArea",
+         "publicProfileView", "mytosIAArea"].forEach(function (id) {
+            var other = document.getElementById(id);
+            if (other) other.style.display = "none";
+        });
+        area.style.display = "block";
+        state.open = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        loadNotifications();
+    }
+    window.mytosOpenNotifications = openNotifications;
+
+    /* Sino do menu (desktop) e sino do topo (celular, que já
+       clica no botão do menu) abrem a tela */
+    var navButton = document.getElementById("navNotifications");
+    if (navButton) {
+        navButton.addEventListener("click", openNotifications);
+    }
+
+    /* Trocar de aba fecha a tela e atualiza o contador
+       (reserva caso o tempo real falhe) */
+    ["navHome", "navProfile", "navFriends",
+     "navCommunities", "navMessages"].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+            state.open = false;
+            var area = document.getElementById("notificationsArea");
+            if (area) area.style.display = "none";
+            refreshBadge();
+        });
+    });
+
+    function stopRealtime() {
+        var supabase = client();
+        if (state.channel && supabase &&
+            typeof supabase.removeChannel === "function") {
+            try { supabase.removeChannel(state.channel); } catch (e) {}
+        }
+        state.channel = null;
+    }
+
+    function startRealtime(userId) {
+        var supabase = client();
+        if (!supabase || typeof supabase.channel !== "function") return;
+        stopRealtime();
+        try {
+            state.channel = supabase
+                .channel("mytos-notifications-" + userId)
+                .on("postgres_changes", {
+                    event: "*",
+                    schema: "public",
+                    table: "notifications",
+                    filter: "user_id=eq." + userId
+                }, function (payload) {
+                    if (payload && payload.eventType === "INSERT") {
+                        if (state.open) loadNotifications();
+                        else refreshBadge();
+                    } else {
+                        refreshBadge();
+                    }
+                })
+                .subscribe();
+        } catch (e) {
+            /* Sem tempo real, o contador atualiza ao trocar de aba */
+            state.channel = null;
+        }
+    }
+
+    async function setup(user) {
+        var userId = user ? user.id : null;
+        if (userId === state.userId && state.channel) {
+            refreshBadge();
+            return;
+        }
+        state.userId = userId;
+        stopRealtime();
+        if (!userId) { setBadge(0); return; }
+        refreshBadge();
+        startRealtime(userId);
+    }
+    window.mytosSetupNotifications = setup;
+
+    async function init() {
+        setup(await currentUser());
+        var supabase = client();
+        if (supabase && supabase.auth &&
+            typeof supabase.auth.onAuthStateChange === "function") {
+            supabase.auth.onAuthStateChange(function (event, session) {
+                setup(session ? session.user : null);
+            });
+        }
+    }
+    init();
+
+    /* Reservas: voltar para a aba/janela e checagem leve */
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") refreshBadge();
+    });
+    window.addEventListener("focus", refreshBadge);
+    setInterval(function () {
+        if (document.visibilityState === "visible") refreshBadge();
+    }, 60000);
 })();
 </script>
 
