@@ -8477,8 +8477,8 @@ try {
             var result = await supabase
                 .from("notifications")
                 .select("id", { count: "exact", head: true })
-                .eq("user_id", state.userId)
-                .eq("is_read", false);
+                .eq("recipient_id", state.userId)
+                .is("read_at", null);
             if (result.error) { setBadge(0); return 0; }
             var count = result.count || 0;
             setBadge(count);
@@ -8514,7 +8514,7 @@ try {
             var item = document.createElement("button");
             item.type = "button";
             item.className = "notification-item" +
-                (notification.is_read ? "" : " unread");
+                (notification.read_at ? "" : " unread");
 
             var avatar;
             if (profile.avatar_url) {
@@ -8544,7 +8544,7 @@ try {
 
             item.appendChild(avatar);
             item.appendChild(text);
-            if (!notification.is_read) {
+            if (!notification.read_at) {
                 var dot = document.createElement("span");
                 dot.className = "notification-dot";
                 item.appendChild(dot);
@@ -8577,9 +8577,9 @@ try {
 
             var result = await supabase
                 .from("notifications")
-                .select("id, actor_id, type, post_id, " +
-                        "conversation_id, is_read, created_at")
-                .eq("user_id", user.id)
+                .select("id, recipient_id, actor_id, type, " +
+                        "related_id, created_at, read_at")
+                .eq("recipient_id", user.id)
                 .order("created_at", { ascending: false })
                 .limit(50);
 
@@ -8621,14 +8621,14 @@ try {
             /* Abrir a tela marca como lidas (o destaque da lista
                continua mostrando o que era novo) */
             var hasUnread = notifications.some(function (n) {
-                return !n.is_read;
+                return !n.read_at;
             });
             if (hasUnread) {
                 var updateResult = await supabase
                     .from("notifications")
-                    .update({ is_read: true })
-                    .eq("user_id", user.id)
-                    .eq("is_read", false);
+                    .update({ read_at: new Date().toISOString() })
+                    .eq("recipient_id", user.id)
+                    .is("read_at", null);
                 if (!updateResult.error) setBadge(0);
                 else refreshBadge();
             } else {
@@ -8726,7 +8726,7 @@ try {
                     event: "*",
                     schema: "public",
                     table: "notifications",
-                    filter: "user_id=eq." + userId
+                    filter: "recipient_id=eq." + userId
                 }, function (payload) {
                     if (payload && payload.eventType === "INSERT") {
                         if (state.open) loadNotifications();
