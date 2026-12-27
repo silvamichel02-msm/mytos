@@ -12,6 +12,15 @@
 
     <title>MYTOS — Conecte-se</title>
 
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#063b3a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="MYTOS">
+
     <!-- SUPABASE -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1216,6 +1225,196 @@ body.mytos-ia-open { overflow: hidden; }
     .mytos-ia-header-text span { font-size: 13px; }
 }
 
+
+/* ==========================================
+   ÍCONE DO APP NA CAPA
+   ========================================== */
+.cover-app-icon {
+    display: block;
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 14px;
+    border-radius: 26px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.45), 0 0 0 1px rgba(45,212,191,0.35);
+}
+
+/* ==========================================
+   POSTS COM FOTO, @ E TEMPO RELATIVO
+   ========================================== */
+.post-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.post-avatar {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #35c6c0, #1b7778);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 19px;
+    overflow: hidden;
+}
+.post-head-text { min-width: 0; }
+.post-head .post-author { margin-bottom: 1px; }
+.post-meta {
+    color: #8fb8b4;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================
+   EMOJIS NAS CONVERSAS / PUBLICAR / COMENTÁRIOS
+   ========================================== */
+.emoji-wrap { position: relative; }
+.emoji-button {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(53,198,192,0.16);
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 3;
+}
+.emoji-button:hover { background: rgba(53,198,192,0.30); }
+.emoji-picker {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 60;
+    display: none;
+    grid-template-columns: repeat(8, 40px);
+    gap: 2px;
+    padding: 10px;
+    border-radius: 16px;
+    background: #0a3f42;
+    border: 1px solid rgba(45,212,191,0.45);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    max-width: calc(100vw - 32px);
+}
+.emoji-picker.open { display: grid; }
+.emoji-picker button {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+.emoji-picker button:hover { background: rgba(53,198,192,0.22); }
+@media (max-width: 420px) {
+    .emoji-picker { grid-template-columns: repeat(6, 40px); }
+}
+
+/* ==========================================
+   MURAL PRIMEIRO NO CELULAR + MENU INFERIOR
+   (só telas estreitas; desktop intacto)
+   ========================================== */
+#mobileBell { display: none; }
+#mobileBottomNav { display: none; }
+
+@media (max-width: 760px) {
+    body { padding: 12px; }
+
+    /* Topo enxuto: MYTOS + sino */
+    .app-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        text-align: left;
+    }
+    .app-logo { font-size: 24px; }
+    .app-slogan { display: none; }
+    .mytos-nav { display: none; }
+    #mobileBell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: rgba(53,198,192,0.14);
+        font-size: 22px;
+        cursor: pointer;
+    }
+
+    /* Espaço para o menu fixo não cobrir o conteúdo */
+    #app { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Mural primeiro: perfil só na aba Perfil */
+    body[data-mytos-tab="navHome"] #profileSection { display: none !important; }
+    body[data-mytos-tab="navProfile"] #homeSection { display: none !important; }
+
+    /* Sem distrações antes do mural */
+    .welcome-title, .welcome-email, .section-title,
+    .mural-title, .mural-subtitle { display: none; }
+    #homeSection { padding: 16px; }
+    .mural-box { margin-top: 0; }
+
+    /* Ícone da IA acima do menu inferior */
+    #mytosIAFab { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Menu fixo embaixo */
+    #mobileBottomNav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 8000;
+        display: flex;
+        background: rgba(6,43,44,0.97);
+        border-top: 1px solid rgba(45,212,191,0.35);
+        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    #mobileBottomNav button {
+        flex: 1;
+        margin: 0;
+        padding: 6px 2px 4px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: #a9d8d8;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+    #mobileBottomNav button .mbn-icon { font-size: 21px; line-height: 1.1; }
+    #mobileBottomNav button.active {
+        color: #8ff5ef;
+        background: rgba(53,198,192,0.18);
+    }
+}
+
     </style>
     
 
@@ -1233,6 +1432,15 @@ body.mytos-ia-open { overflow: hidden; }
     class="login-container"
     id="loginContainer"
 >
+
+    <img
+        id="coverAppIcon"
+        class="cover-app-icon"
+        src="icon-192.png"
+        alt="Ícone do Mytos"
+        width="104"
+        height="104"
+    >
 
     <div class="logo">
         MYTOS
@@ -1614,6 +1822,13 @@ body.mytos-ia-open { overflow: hidden; }
         <div class="app-slogan">
             Conecte-se. Compartilhe. Pertença.
         </div>
+
+        <button
+            id="mobileBell"
+            type="button"
+            aria-label="Notificações"
+            title="Notificações"
+        >🔔</button>
                 <nav
             class="mytos-nav"
             aria-label="Navegação principal"
@@ -1666,14 +1881,6 @@ body.mytos-ia-open { overflow: hidden; }
 >
     🔔 Notificações
 </button>
-            <button
-                id="navMytosIA"
-                type="button"
-                class="mytos-nav-button"
-            >
-                ✨ MYTOS IA
-            </button>
-
         </nav>
 
     </header>
@@ -2105,6 +2312,25 @@ body.mytos-ia-open { overflow: hidden; }
 
 
     </main>
+
+    <!-- MENU INFERIOR DO CELULAR (só telas estreitas) -->
+    <nav id="mobileBottomNav" aria-label="Navegação do celular">
+        <button type="button" data-nav-target="navHome" class="active">
+            <span class="mbn-icon">🏠</span>Início
+        </button>
+        <button type="button" data-nav-target="navFriends">
+            <span class="mbn-icon">👥</span>Amigos
+        </button>
+        <button type="button" data-nav-target="navCommunities">
+            <span class="mbn-icon">🌐</span>Grupos
+        </button>
+        <button type="button" data-nav-target="navMessages">
+            <span class="mbn-icon">💬</span>Mensagens
+        </button>
+        <button type="button" data-nav-target="navProfile">
+            <span class="mbn-icon">👤</span>Perfil
+        </button>
+    </nav>
 
     <!-- MYTOS IA — ÍCONE FLUTUANTE (só aparece logado, pois fica dentro de #app) -->
     <button id="mytosIAFab" type="button" aria-label="Abrir MYTOS IA" title="MYTOS IA — toque para abrir, arraste para mover">
@@ -4867,10 +5093,14 @@ const recoveryPanel = document.getElementById("recoveryPanel");
 function showCover() {
     authCard.style.display = "none";
     coverPanel.style.display = "block";
+    const coverIcon = document.getElementById("coverAppIcon");
+    if (coverIcon) coverIcon.style.display = "block";
 }
 
 function showLogin() {
     coverPanel.style.display = "none";
+    const coverIcon = document.getElementById("coverAppIcon");
+    if (coverIcon) coverIcon.style.display = "none";
     authCard.style.display = "block";
     recoveryPanel.style.display = "none";
     signupPanel.style.display = "none";
@@ -5087,6 +5317,20 @@ const postStatus =
    CARREGAR PUBLICAÇÕES
    ========================================== */
 
+function mytosRelativeTime(isoDate) {
+    const then = new Date(isoDate).getTime();
+    if (!isFinite(then)) return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000));
+    if (diffSec < 60) return "agora mesmo";
+    const min = Math.floor(diffSec / 60);
+    if (min < 60) return "há " + min + " min";
+    const hours = Math.floor(min / 60);
+    if (hours < 24) return "há " + hours + "h";
+    const days = Math.floor(hours / 24);
+    if (days < 7) return days === 1 ? "há 1 dia" : "há " + days + " dias";
+    return new Date(isoDate).toLocaleDateString("pt-BR");
+}
+
 async function loadPosts(profileUserId = null) {
 
     postsList.innerHTML =
@@ -5173,7 +5417,7 @@ async function loadPosts(profileUserId = null) {
         await supabaseClient
             .from("profiles")
             .select(
-                "id, full_name, username"
+                "id, full_name, username, avatar_url"
             )
             .in(
                 "id",
@@ -5233,51 +5477,67 @@ async function loadPosts(profileUserId = null) {
                 );
 
 
-            const author =
-                document.createElement("div");
-
-            author.className =
-                "post-author";
-
-
-            if (
+            const authorName =
                 profile &&
                 profile.full_name &&
                 profile.full_name.trim()
-            ) {
+                    ? profile.full_name.trim()
+                    : profile && profile.username
+                        ? "@" + profile.username
+                        : "Usuário do Mytos";
 
-                author.textContent =
-                    profile.full_name;
+            const postHead =
+                document.createElement("div");
+            postHead.className = "post-head";
 
-            } else if (
-                profile &&
-                profile.username
-            ) {
+            const postAvatar =
+                document.createElement("div");
+            postAvatar.className = "post-avatar";
+            postAvatar.setAttribute("aria-hidden", "true");
 
-                author.textContent =
-                    "@" + profile.username;
-
+            if (profile && profile.avatar_url) {
+                const avatarImg =
+                    document.createElement("img");
+                avatarImg.src = profile.avatar_url;
+                avatarImg.alt = "";
+                avatarImg.loading = "lazy";
+                avatarImg.style.width = "100%";
+                avatarImg.style.height = "100%";
+                avatarImg.style.objectFit = "cover";
+                avatarImg.addEventListener("error", function () {
+                    postAvatar.textContent =
+                        authorName.replace(/^@/, "").charAt(0).toUpperCase() || "M";
+                });
+                postAvatar.appendChild(avatarImg);
             } else {
-
-                author.textContent =
-                    "Usuário do Mytos";
-
+                postAvatar.textContent =
+                    authorName.replace(/^@/, "").charAt(0).toUpperCase() || "M";
             }
 
-
-            const date =
+            const headText =
                 document.createElement("div");
+            headText.className = "post-head-text";
 
-            date.className =
-                "post-date";
+            const author =
+                document.createElement("div");
+            author.className = "post-author";
+            author.textContent = authorName;
 
+            const meta =
+                document.createElement("div");
+            meta.className = "post-meta";
+            meta.textContent =
+                (profile && profile.username
+                    ? "@" + profile.username + " • "
+                    : "") +
+                mytosRelativeTime(post.created_at);
+            meta.title =
+                new Date(post.created_at).toLocaleString("pt-BR");
 
-            date.textContent =
-                new Date(
-                    post.created_at
-                ).toLocaleString(
-                    "pt-BR"
-                );
+            headText.appendChild(author);
+            headText.appendChild(meta);
+            postHead.appendChild(postAvatar);
+            postHead.appendChild(headText);
 
 
             const content =
@@ -5292,12 +5552,7 @@ async function loadPosts(profileUserId = null) {
 
 
             postCard.appendChild(
-                author
-            );
-
-
-            postCard.appendChild(
-                date
+                postHead
             );
 
 
@@ -5688,6 +5943,10 @@ commentsArea.appendChild(
 commentsArea.appendChild(
     commentsList
 );
+
+if (window.mytosAttachEmoji) {
+    window.mytosAttachEmoji(commentInput);
+}
 
 postCard.appendChild(
     commentsArea
@@ -6253,10 +6512,6 @@ const navItems = {
     title: "Mensagens",
     description: "Converse em particular com seus amigos e participe de salas de conversa."
 },
-            navMytosIA: {
-                title: "MYTOS IA",
-                description: "Aprenda, crie e descubra novas ideias com a inteligência artificial do Mytos."
-            },
 };
 
 Object.entries(navItems).forEach(([id, item]) => {
@@ -6316,12 +6571,6 @@ if (id === "navProfile") {
 }
 
 navMainGrid.style.display = "none";
-        const mytosIAArea = document.getElementById("mytosIAArea");
-
-if (mytosIAArea) {
-    mytosIAArea.style.display =
-        id === "navMytosIA" ? "block" : "none";
-}
 navFeaturePanel.style.display = "block";
 
 navFeatureTitle.textContent = item.title;
@@ -6996,6 +7245,7 @@ window.openConversationScreen = async function (conversationId, friendName) {
     sendButton.textContent = "Enviar mensagem";
 
     screen.append(backButton, heading, history, input, sendButton);
+    if (window.mytosAttachEmoji) window.mytosAttachEmoji(input);
 
     
 const notice = document.createElement("p");
@@ -7231,15 +7481,6 @@ try {
         if (event.key === "Escape" && overlay.classList.contains("open")) closeIA();
     });
 
-    /* Botão ✨ MYTOS IA do menu abre a mesma tela cheia.
-       O clone remove o listener antigo (que abria o painel). */
-    var navButton = document.getElementById("navMytosIA");
-    if (navButton) {
-        var navClone = navButton.cloneNode(true);
-        navButton.replaceWith(navClone);
-        navClone.addEventListener("click", openIA);
-    }
-
     /* ---------- Arrastar (touch + mouse), sem sair da tela ---------- */
     var STORAGE_KEY = "mytosIAFabPosition";
     var drag = null;
@@ -7250,7 +7491,8 @@ try {
     function clampPosition(left, top) {
         var size = fabSize();
         var maxLeft = Math.max(8, window.innerWidth - size - 8);
-        var maxTop = Math.max(8, window.innerHeight - size - 8);
+        var reserveBottom = window.innerWidth <= 760 ? 84 : 8;
+        var maxTop = Math.max(8, window.innerHeight - size - reserveBottom);
         return {
             left: Math.min(Math.max(8, left), maxLeft),
             top: Math.min(Math.max(8, top), maxTop)
@@ -7333,6 +7575,139 @@ try {
         if (suppressClick) return; /* foi arrasto, não toque */
         openIA();
     });
+})();
+</script>
+
+
+<script>
+/* ==========================================
+   MURAL NO CELULAR + MENU INFERIOR + EMOJIS
+   ========================================== */
+(function () {
+    /* Aba atual (para o mural vir primeiro no celular) */
+    document.body.dataset.mytosTab = "navHome";
+    var navIds = ["navHome", "navProfile", "navFriends",
+                  "navCommunities", "navMessages"];
+    navIds.forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn) btn.addEventListener("click", function () {
+            document.body.dataset.mytosTab = id;
+            syncBottomNav(id);
+        });
+    });
+
+    /* Menu inferior reaproveita a navegação existente */
+    var bottomNav = document.getElementById("mobileBottomNav");
+    function syncBottomNav(activeId) {
+        if (!bottomNav) return;
+        bottomNav.querySelectorAll("button[data-nav-target]")
+            .forEach(function (b) {
+                b.classList.toggle(
+                    "active",
+                    b.getAttribute("data-nav-target") === activeId
+                );
+            });
+    }
+    if (bottomNav) {
+        bottomNav.querySelectorAll("button[data-nav-target]")
+            .forEach(function (b) {
+                b.addEventListener("click", function () {
+                    var target = document.getElementById(
+                        b.getAttribute("data-nav-target")
+                    );
+                    if (target) target.click();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+            });
+    }
+
+    /* Sino do topo (celular) = botão Notificações existente */
+    var bell = document.getElementById("mobileBell");
+    if (bell) bell.addEventListener("click", function () {
+        var target = document.getElementById("navNotifications");
+        if (target) target.click();
+    });
+
+    /* ---------- Seletor de emojis (sem biblioteca) ---------- */
+    var EMOJIS = ["😀","😂","🥰","😍","😢","😮","😴","🤔",
+                  "❤️","👍","👏","🙏","💪","🎉","🔥","✨",
+                  "🌅","🌱","☕","⚽","🎵","📷","🏠","👨‍👩‍👧",
+                  "🐶","🐱","🌧️","☀️","⭐","💡","📚","✅"];
+
+    function insertAtCursor(input, text) {
+        var start = input.selectionStart;
+        var end = input.selectionEnd;
+        if (typeof start !== "number") {
+            input.value += text;
+        } else {
+            input.value =
+                input.value.slice(0, start) + text +
+                input.value.slice(end);
+            var pos = start + text.length;
+            try { input.setSelectionRange(pos, pos); } catch (e) {}
+        }
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+    }
+
+    window.mytosAttachEmoji = function (input) {
+        if (!input || input.dataset.emojiAttached) return;
+        input.dataset.emojiAttached = "1";
+
+        var wrap = document.createElement("div");
+        wrap.className = "emoji-wrap";
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        input.style.paddingRight = "54px";
+
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "emoji-button";
+        button.textContent = "😊";
+        button.setAttribute("aria-label", "Inserir emoji");
+        button.title = "Emojis";
+
+        var picker = document.createElement("div");
+        picker.className = "emoji-picker";
+        picker.setAttribute("role", "dialog");
+        picker.setAttribute("aria-label", "Escolher emoji");
+
+        EMOJIS.forEach(function (emoji) {
+            var item = document.createElement("button");
+            item.type = "button";
+            item.textContent = emoji;
+            item.setAttribute("aria-label", "Inserir " + emoji);
+            item.addEventListener("click", function () {
+                insertAtCursor(input, emoji);
+            });
+            picker.appendChild(item);
+        });
+
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            document.querySelectorAll(".emoji-picker.open")
+                .forEach(function (p) {
+                    if (p !== picker) p.classList.remove("open");
+                });
+            picker.classList.toggle("open");
+        });
+        picker.addEventListener("click", function (event) {
+            event.stopPropagation();
+        });
+        document.addEventListener("click", function () {
+            picker.classList.remove("open");
+        });
+
+        wrap.appendChild(button);
+        wrap.appendChild(picker);
+    };
+
+    /* Campos fixos: publicar no mural, comunidade e MYTOS IA */
+    ["postContent", "communityPostContent", "mytosIAInput"]
+        .forEach(function (id) {
+            var field = document.getElementById(id);
+            if (field) window.mytosAttachEmoji(field);
+        });
 })();
 </script>
 
