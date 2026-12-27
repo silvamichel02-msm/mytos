@@ -1415,6 +1415,62 @@ body.mytos-ia-open { overflow: hidden; }
     }
 }
 
+
+/* CAPA DAS COMUNIDADES — MYTOS (estilo Orkut) */
+.community-cover-wrap { position: relative; margin-bottom: 8px; }
+.community-cover {
+    position: relative; height: 190px; border-radius: 16px; overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(143,245,239,.55), rgba(143,245,239,0) 45%),
+        radial-gradient(circle at 10% 90%, rgba(53,198,192,.45), rgba(53,198,192,0) 50%),
+        linear-gradient(135deg, #063b3a 0%, #0a6b66 55%, #35c6c0 130%);
+}
+.community-cover img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none;
+}
+.community-cover.has-cover img { display: block; }
+#changeCommunityCoverButton {
+    position: absolute; right: 12px; bottom: 12px; width: auto;
+    margin: 0; padding: 9px 14px; border-radius: 999px;
+    background: rgba(0,0,0,.65); color: #fff; font-size: 14px; font-weight: bold;
+    border: 1px solid rgba(255,255,255,.35); cursor: pointer; z-index: 2;
+}
+#changeCommunityCoverButton:hover { background: rgba(0,0,0,.85); }
+.community-avatar {
+    width: 88px; height: 88px; border-radius: 50%;
+    margin: -44px 0 0 18px; position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #35c6c0, #1b7778);
+    border: 4px solid #0b3a3c; color: #fff;
+    font-size: 38px; font-weight: bold;
+    box-shadow: 0 8px 20px rgba(0,0,0,.35);
+}
+#communityDetailName { margin: 10px 0 4px; font-size: 28px; }
+#communityDetailMeta { margin: 0 0 6px; color: #a9d8d8; }
+#communityDetailDescription { margin: 0 0 4px; }
+#communityMemberCount { margin: 0 0 6px; color: #a9d8d8; }
+#communityCoverStatus { min-height: 20px; color: #8ff5ef; font-size: 14px; }
+.community-card-thumb {
+    height: 110px; border-radius: 10px; overflow: hidden; position: relative;
+    margin: -12px -12px 12px -12px;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(143,245,239,.55), rgba(143,245,239,0) 45%),
+        linear-gradient(135deg, #063b3a 0%, #0a6b66 55%, #35c6c0 130%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; font-weight: bold; color: rgba(255,255,255,.9);
+}
+.community-card-thumb img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+#communityCoverCropModal .cropper-view-box,
+#communityCoverCropModal .cropper-face { border-radius: 0; }
+#communityCoverCropModal .avatar-crop-container { height: 220px; }
+@media (max-width: 640px) {
+    .community-cover { height: 150px; }
+    .community-avatar { width: 76px; height: 76px; margin-top: -38px; font-size: 32px; }
+    #communityDetailName { font-size: 24px; }
+}
     </style>
     
 
@@ -1974,13 +2030,51 @@ body.mytos-ia-open { overflow: hidden; }
     <hr>
 
     <div id="communityDetails" style="display: none;">
+        <div class="community-cover-wrap">
+            <div id="communityCover" class="community-cover">
+                <img id="communityCoverImg" alt="Capa da comunidade">
+            </div>
+            <button id="changeCommunityCoverButton" type="button" style="display: none;">
+                📷 Trocar capa
+            </button>
+            <div id="communityAvatar" class="community-avatar">🌐</div>
+        </div>
+        <input
+            id="communityCoverFileInput"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+        >
+        <div id="communityCoverStatus" role="status"></div>
         <h3 id="communityDetailName"></h3>
+        <p id="communityDetailMeta"></p>
         <p id="communityDetailDescription"></p>
         <p id="communityMemberCount">Participantes: 0</p>
 
         <button id="communityMembershipButton" type="button">
             Participar da comunidade
         </button>
+
+        <!-- JANELA DE RECORTE DA CAPA DA COMUNIDADE -->
+        <div id="communityCoverCropModal" class="avatar-crop-modal" style="display: none;">
+            <div class="avatar-crop-dialog">
+                <h3>Ajustar capa da comunidade</h3>
+                <p>Arraste a imagem para posicionar e use o zoom para ajustar.</p>
+                <div class="avatar-crop-container">
+                    <img id="communityCoverCropImage" alt="Prévia da capa da comunidade">
+                </div>
+                <label for="communityCoverCropZoom">Zoom da imagem</label>
+                <input id="communityCoverCropZoom" type="range" min="0" max="100" value="0">
+                <div class="avatar-crop-actions">
+                    <button id="cancelCommunityCoverCrop" type="button" class="secondary-button">
+                        Cancelar
+                    </button>
+                    <button id="confirmCommunityCoverCrop" type="button">
+                        Usar esta capa
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <hr>
 
@@ -3829,16 +3923,59 @@ function mytosCreateSlug(name) {
         .replace(/^-+|-+$/g, "");
 }
 
+
+/* Consulta comunidades pedindo cover_url; se a coluna ainda
+   não existir no Supabase, repete sem ela (capa = degradê). */
+let mytosCoverColumnOk = null;
+
+async function mytosCommunityQuery(makeQuery, withCover, withoutCover) {
+    if (mytosCoverColumnOk === false) {
+        return makeQuery(withoutCover);
+    }
+    const result = await makeQuery(withCover);
+    if (result && result.error) {
+        const msg = String(result.error.message || "");
+        if (result.error.code === "42703" || msg.includes("cover_url")) {
+            mytosCoverColumnOk = false;
+            return makeQuery(withoutCover);
+        }
+    } else {
+        mytosCoverColumnOk = true;
+    }
+    return result;
+}
+
+function mytosCommunityThumb(community) {
+    const thumb = document.createElement("div");
+    thumb.className = "community-card-thumb";
+    if (community.cover_url) {
+        const img = document.createElement("img");
+        img.src = community.cover_url;
+        img.alt = "";
+        img.loading = "lazy";
+        img.onerror = function () { img.remove(); };
+        thumb.appendChild(img);
+    } else {
+        thumb.textContent =
+            (community.name || "🌐").trim().charAt(0).toUpperCase() || "🌐";
+    }
+    return thumb;
+}
+
 window.loadCommunities = async function () {
     if (!communitiesList) return;
 
     communitiesList.textContent = "Carregando comunidades...";
 
     try {
-        const { data, error } = await supabaseClient
-            .from("communities")
-            .select("id, name, slug, description, created_at")
-            .order("created_at", { ascending: false });
+        const { data, error } = await mytosCommunityQuery(
+            columns => supabaseClient
+                .from("communities")
+                .select(columns)
+                .order("created_at", { ascending: false }),
+            "id, name, slug, description, created_at, cover_url",
+            "id, name, slug, description, created_at"
+        );
 
         if (error) throw error;
 
@@ -3905,7 +4042,10 @@ function renderMytosCommunities() {
             }
         });
 
-        card.append(title, description, openButton);
+        card.append(
+            mytosCommunityThumb(community),
+            title, description, openButton
+        );
         communitiesList.appendChild(card);
     });
 }
@@ -4068,6 +4208,9 @@ const communityPostsList =
 
 window.openCommunity = async function (communityId) {
     communityDetails.style.display = "block";
+    if (typeof window.mytosRenderCommunityCover === "function") {
+        window.mytosRenderCommunityCover(null, false);
+    }
     communityDetailName.textContent = "Carregando...";
     communityDetailDescription.textContent = "";
     communityMemberCount.textContent = "Carregando participantes...";
@@ -4091,11 +4234,15 @@ window.openCommunity = async function (communityId) {
         const {
             data: community,
             error: communityError
-        } = await supabaseClient
-            .from("communities")
-            .select("id, name, description, created_by")
-            .eq("id", communityId)
-            .single();
+        } = await mytosCommunityQuery(
+            columns => supabaseClient
+                .from("communities")
+                .select(columns)
+                .eq("id", communityId)
+                .single(),
+            "id, name, slug, description, created_by, cover_url",
+            "id, name, slug, description, created_by"
+        );
 
         if (communityError) throw communityError;
 
@@ -4122,6 +4269,22 @@ window.openCommunity = async function (communityId) {
 
         communityMemberCount.textContent =
             "Participantes: " + (members || []).length;
+
+        const communityMeta =
+            document.getElementById("communityDetailMeta");
+        if (communityMeta) {
+            communityMeta.textContent = community.slug
+                ? "@" + community.slug
+                : "";
+        }
+
+        if (typeof window.mytosRenderCommunityCover === "function") {
+            window.mytosRenderCommunityCover(
+                community,
+                currentMytosMembership?.role === "owner" ||
+                    community.created_by === user.id
+            );
+        }
 
         const isOwner =
             currentMytosMembership?.role === "owner";
@@ -6653,10 +6816,14 @@ window.loadMyCommunities = async function () {
     }
 
     const { data: communities, error: communitiesError } =
-      await window.supabaseClient
-        .from("communities")
-        .select("id, name, description")
-        .in("id", ids);
+      await mytosCommunityQuery(
+        columns => window.supabaseClient
+          .from("communities")
+          .select(columns)
+          .in("id", ids),
+        "id, name, slug, description, cover_url",
+        "id, name, slug, description"
+      );
 
     if (communitiesError) throw communitiesError;
 
@@ -6677,7 +6844,13 @@ window.loadMyCommunities = async function () {
         window.openCommunity(community.id);
       });
 
-      card.append(title, description, button);
+      card.style.cssText =
+        "padding:12px;margin-bottom:12px;" +
+        "border:1px solid rgba(128,128,128,.35);" +
+        "border-radius:12px;";
+      card.append(
+        mytosCommunityThumb(community), title, description, button
+      );
       list.appendChild(card);
     });
   } catch (error) {
@@ -7708,6 +7881,270 @@ try {
             var field = document.getElementById(id);
             if (field) window.mytosAttachEmoji(field);
         });
+})();
+</script>
+
+
+<script>
+/* ==========================================
+   CAPA DAS COMUNIDADES — MYTOS
+   Dono troca a capa (recorte largo 3:1,
+   mesmo editor e bucket "Avatar" da foto
+   de perfil). Sem capa: degradê padrão.
+   ========================================== */
+(function () {
+    var coverBox = document.getElementById("communityCover");
+    var coverImg = document.getElementById("communityCoverImg");
+    var avatarBox = document.getElementById("communityAvatar");
+    var changeBtn = document.getElementById("changeCommunityCoverButton");
+    var fileInput = document.getElementById("communityCoverFileInput");
+    var status = document.getElementById("communityCoverStatus");
+    var modal = document.getElementById("communityCoverCropModal");
+    var cropImage = document.getElementById("communityCoverCropImage");
+    var zoom = document.getElementById("communityCoverCropZoom");
+    var cancelBtn = document.getElementById("cancelCommunityCoverCrop");
+    var confirmBtn = document.getElementById("confirmCommunityCoverCrop");
+    if (!coverBox || !coverImg || !changeBtn || !fileInput) return;
+
+    var cropper = null;
+    var objectUrl = null;
+    var lastZoom = 0;
+
+    function setStatus(text) {
+        if (status) status.textContent = text || "";
+    }
+
+    /* Mostra capa/avatar; botão só para o dono */
+    window.mytosRenderCommunityCover = function (community, isOwner) {
+        if (community && community.cover_url) {
+            coverImg.src = community.cover_url;
+            coverBox.classList.add("has-cover");
+            coverImg.onerror = function () {
+                coverBox.classList.remove("has-cover");
+                coverImg.removeAttribute("src");
+            };
+        } else {
+            coverBox.classList.remove("has-cover");
+            coverImg.removeAttribute("src");
+        }
+        if (avatarBox) {
+            avatarBox.textContent = community && community.name
+                ? community.name.trim().charAt(0).toUpperCase()
+                : "🌐";
+        }
+        changeBtn.style.display = isOwner && community ? "block" : "none";
+        if (!community) setStatus("");
+    };
+
+    function closeCrop() {
+        if (modal) modal.style.display = "none";
+        if (cropper) { cropper.destroy(); cropper = null; }
+        if (cropImage) cropImage.removeAttribute("src");
+        if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+        fileInput.value = "";
+        if (zoom) zoom.value = "0";
+        lastZoom = 0;
+    }
+
+    changeBtn.addEventListener("click", function () {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener("change", function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        setStatus("");
+
+        var allowed = ["image/jpeg", "image/png", "image/webp"];
+        if (allowed.indexOf(file.type) === -1) {
+            setStatus("Escolha uma imagem JPG, PNG ou WebP.");
+            fileInput.value = "";
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            setStatus("A imagem original deve ter no máximo 5 MB.");
+            fileInput.value = "";
+            return;
+        }
+
+        /* Sem o editor, envia direto (a capa usa object-fit: cover) */
+        if (typeof Cropper === "undefined" || !modal || !cropImage) {
+            uploadCover(file, file.type);
+            return;
+        }
+
+        if (cropper) { cropper.destroy(); cropper = null; }
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        if (zoom) zoom.value = "0";
+        lastZoom = 0;
+
+        cropImage.onload = function () {
+            cropper = new Cropper(cropImage, {
+                aspectRatio: 3,
+                viewMode: 1,
+                dragMode: "move",
+                autoCropArea: 1,
+                responsive: true,
+                background: false,
+                zoomable: true,
+                zoomOnWheel: true,
+                movable: true,
+                cropBoxResizable: false,
+                guides: false,
+                center: true
+            });
+        };
+        cropImage.onerror = function () {
+            setStatus("Não foi possível abrir essa imagem.");
+            closeCrop();
+        };
+        cropImage.src = objectUrl;
+        modal.style.display = "flex";
+    });
+
+    if (zoom) zoom.addEventListener("input", function () {
+        if (!cropper) return;
+        var current = Number(zoom.value);
+        cropper.zoom((current - lastZoom) / 100);
+        lastZoom = current;
+    });
+
+    if (cancelBtn) cancelBtn.addEventListener("click", function () {
+        closeCrop();
+        setStatus("Troca de capa cancelada.");
+    });
+
+    if (confirmBtn) confirmBtn.addEventListener("click", async function () {
+        if (!cropper) {
+            setStatus("Selecione uma foto antes de continuar.");
+            return;
+        }
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Preparando capa...";
+        try {
+            var canvas = cropper.getCroppedCanvas({
+                width: 1200,
+                height: 400,
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: "high"
+            });
+            if (!canvas) throw new Error("Não foi possível gerar o recorte.");
+            var blob = await new Promise(function (resolve, reject) {
+                canvas.toBlob(function (b) {
+                    if (b) resolve(b);
+                    else reject(new Error("Falha ao preparar a imagem."));
+                }, "image/webp", 0.90);
+            });
+            closeCrop();
+            await uploadCover(blob, "image/webp");
+        } catch (error) {
+            console.error("Erro ao preparar capa:", error);
+            setStatus("Erro ao preparar a capa: " + error.message);
+        } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "Usar esta capa";
+        }
+    });
+
+    async function uploadCover(blob, contentType) {
+        var community =
+            typeof currentMytosCommunity !== "undefined"
+                ? currentMytosCommunity
+                : null;
+        if (!community) {
+            setStatus("Abra a comunidade antes de trocar a capa.");
+            return;
+        }
+        changeBtn.disabled = true;
+        setStatus("Enviando capa...");
+        try {
+            var sessionResult =
+                await window.supabaseClient.auth.getSession();
+            var user = sessionResult &&
+                sessionResult.data &&
+                sessionResult.data.session &&
+                sessionResult.data.session.user;
+            if (!user) throw new Error("Sua sessão expirou. Entre novamente.");
+
+            var membership =
+                typeof currentMytosMembership !== "undefined"
+                    ? currentMytosMembership
+                    : null;
+            var isOwner =
+                community.created_by === user.id ||
+                (membership && membership.role === "owner");
+            if (!isOwner) {
+                throw new Error("Só o proprietário pode trocar a capa.");
+            }
+
+            var ext = contentType === "image/png" ? "png"
+                : contentType === "image/jpeg" ? "jpg" : "webp";
+            var filePath = user.id + "/community-covers/" +
+                community.id + "-" + Date.now() + "." + ext;
+
+            var uploadResult = await window.supabaseClient
+                .storage
+                .from("Avatar")
+                .upload(filePath, blob, {
+                    contentType: contentType,
+                    upsert: false
+                });
+            if (uploadResult.error) throw uploadResult.error;
+
+            var publicData = window.supabaseClient
+                .storage
+                .from("Avatar")
+                .getPublicUrl(filePath);
+            var coverUrl = publicData.data.publicUrl;
+
+            var updateResult = await window.supabaseClient
+                .from("communities")
+                .update({ cover_url: coverUrl })
+                .eq("id", community.id);
+            if (updateResult.error) {
+                var msg = String(updateResult.error.message || "");
+                if (updateResult.error.code === "42703" ||
+                        updateResult.error.code === "PGRST204" ||
+                        msg.indexOf("cover_url") !== -1) {
+                    throw new Error(
+                        "A foto subiu, mas falta criar a coluna cover_url " +
+                        "no Supabase (SQL entregue junto). Depois é só " +
+                        "trocar a capa de novo."
+                    );
+                }
+                throw updateResult.error;
+            }
+
+            community.cover_url = coverUrl;
+            window.mytosRenderCommunityCover(community, true);
+
+            /* Atualiza miniaturas nas listas */
+            try {
+                if (typeof mytosCommunitiesCache !== "undefined") {
+                    mytosCommunitiesCache.forEach(function (item) {
+                        if (item.id === community.id) {
+                            item.cover_url = coverUrl;
+                        }
+                    });
+                }
+                if (typeof renderMytosCommunities === "function") {
+                    renderMytosCommunities();
+                }
+                if (typeof window.loadMyCommunities === "function") {
+                    window.loadMyCommunities();
+                }
+            } catch (e) { /* listas se atualizam na próxima abertura */ }
+
+            setStatus("Capa da comunidade atualizada! 🎉");
+        } catch (error) {
+            console.error("Erro ao trocar capa:", error);
+            setStatus("Erro ao trocar a capa: " + error.message);
+        } finally {
+            changeBtn.disabled = false;
+            fileInput.value = "";
+        }
+    }
 })();
 </script>
 
