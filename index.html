@@ -4271,8 +4271,8 @@ if (createCommunityButton) {
    MYTOS — ABRIR E PARTICIPAR DE COMUNIDADES
    ========================================= */
 
-let currentMytosCommunity = null;
-let currentMytosMembership = null;
+window.currentMytosCommunity = null;
+window.currentMytosMembership = null;
 
 const communityDetails =
     document.getElementById("communityDetails");
@@ -4341,7 +4341,7 @@ window.openCommunity = async function (communityId) {
 
         if (communityError) throw communityError;
 
-        currentMytosCommunity = community;
+        window.currentMytosCommunity = community;
 
         const {
             data: members,
@@ -4353,7 +4353,7 @@ window.openCommunity = async function (communityId) {
 
         if (membersError) throw membersError;
 
-        currentMytosMembership =
+        window.currentMytosMembership =
             (members || []).find(
                 member => member.user_id === user.id
             ) || null;
@@ -4376,16 +4376,16 @@ window.openCommunity = async function (communityId) {
         if (typeof window.mytosRenderCommunityCover === "function") {
             window.mytosRenderCommunityCover(
                 community,
-                currentMytosMembership?.role === "owner" ||
+                window.currentMytosMembership?.role === "owner" ||
                     community.created_by === user.id
             );
         }
 
         const isOwner =
-            currentMytosMembership?.role === "owner";
+            window.currentMytosMembership?.role === "owner";
 
         const isMember =
-            Boolean(currentMytosMembership);
+            Boolean(window.currentMytosMembership);
 
         communityMembershipButton.disabled = isOwner;
 
@@ -4431,7 +4431,7 @@ window.openCommunity = async function (communityId) {
 communityMembershipButton.addEventListener(
     "click",
     async function () {
-        if (!currentMytosCommunity) return;
+        if (!window.currentMytosCommunity) return;
 
         communityMembershipButton.disabled = true;
 
@@ -4450,16 +4450,16 @@ communityMembershipButton.addEventListener(
                 return;
             }
 
-            if (currentMytosMembership?.role === "owner") {
+            if (window.currentMytosMembership?.role === "owner") {
                 alert("O proprietário não pode sair da própria comunidade.");
                 return;
             }
 
-            if (currentMytosMembership) {
+            if (window.currentMytosMembership) {
                 const { error } = await supabaseClient
                     .from("community_members")
                     .delete()
-                    .eq("community_id", currentMytosCommunity.id)
+                    .eq("community_id", window.currentMytosCommunity.id)
                     .eq("user_id", user.id)
                     .eq("role", "member");
 
@@ -4468,7 +4468,7 @@ communityMembershipButton.addEventListener(
                 const { error } = await supabaseClient
                     .from("community_members")
                     .insert({
-                        community_id: currentMytosCommunity.id,
+                        community_id: window.currentMytosCommunity.id,
                         user_id: user.id,
                         role: "member"
                     });
@@ -4476,7 +4476,7 @@ communityMembershipButton.addEventListener(
                 if (error) throw error;
             }
 
-            await window.openCommunity(currentMytosCommunity.id);
+            await window.openCommunity(window.currentMytosCommunity.id);
 
         } catch (error) {
             console.error("Erro ao atualizar participação:", error);
@@ -4570,7 +4570,7 @@ async function loadMytosCommunityPosts(communityId) {
 publishCommunityPostButton.addEventListener(
     "click",
     async function () {
-        if (!currentMytosCommunity) return;
+        if (!window.currentMytosCommunity) return;
 
         const content = communityPostContent.value.trim();
 
@@ -4600,7 +4600,7 @@ publishCommunityPostButton.addEventListener(
             const { error } = await supabaseClient
                 .from("community_posts")
                 .insert({
-                    community_id: currentMytosCommunity.id,
+                    community_id: window.currentMytosCommunity.id,
                     user_id: user.id,
                     content
                 });
@@ -4610,7 +4610,7 @@ publishCommunityPostButton.addEventListener(
             communityPostContent.value = "";
 
             await loadMytosCommunityPosts(
-                currentMytosCommunity.id
+                window.currentMytosCommunity.id
             );
 
         } catch (error) {
@@ -4622,7 +4622,7 @@ publishCommunityPostButton.addEventListener(
             );
         } finally {
             publishCommunityPostButton.disabled =
-                !currentMytosMembership;
+                !window.currentMytosMembership;
 
             publishCommunityPostButton.textContent = "Publicar";
         }
@@ -8166,8 +8166,8 @@ try {
 
     async function uploadCover(blob, contentType) {
         var community =
-            typeof currentMytosCommunity !== "undefined"
-                ? currentMytosCommunity
+            typeof window.currentMytosCommunity !== "undefined"
+                ? window.currentMytosCommunity
                 : null;
         if (!community) {
             setStatus("Abra a comunidade antes de trocar a capa.");
@@ -8189,8 +8189,8 @@ try {
             if (!user) throw new Error("Sua sessão expirou. Entre novamente.");
 
             var membership =
-                typeof currentMytosMembership !== "undefined"
-                    ? currentMytosMembership
+                typeof window.currentMytosMembership !== "undefined"
+                    ? window.currentMytosMembership
                     : null;
             var isOwner =
                 community.created_by === user.id ||
