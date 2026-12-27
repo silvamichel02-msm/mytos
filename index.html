@@ -3928,7 +3928,7 @@ function mytosCreateSlug(name) {
    não existir no Supabase, repete sem ela (capa = degradê). */
 let mytosCoverColumnOk = null;
 
-async function mytosCommunityQuery(makeQuery, withCover, withoutCover) {
+window.mytosCommunityQuery = async function (makeQuery, withCover, withoutCover) {
     if (mytosCoverColumnOk === false) {
         return makeQuery(withoutCover);
     }
