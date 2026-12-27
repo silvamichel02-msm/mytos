@@ -3913,7 +3913,7 @@ const communitySearchInput =
 
 let mytosCommunitiesCache = [];
 
-function mytosCreateSlug(name) {
+window.mytosCreateSlug = function (name) {
     return name
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -3945,7 +3945,7 @@ window.mytosCommunityQuery = async function (makeQuery, withCover, withoutCover)
     return result;
 }
 
-function mytosCommunityThumb(community) {
+window.mytosCommunityThumb = function (community) {
     const thumb = document.createElement("div");
     thumb.className = "community-card-thumb";
     if (community.cover_url) {
@@ -5480,7 +5480,7 @@ const postStatus =
    CARREGAR PUBLICAÇÕES
    ========================================== */
 
-function mytosRelativeTime(isoDate) {
+window.mytosRelativeTime = function (isoDate) {
     const then = new Date(isoDate).getTime();
     if (!isFinite(then)) return "";
     const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000));
