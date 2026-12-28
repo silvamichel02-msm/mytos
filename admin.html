@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#063b3a">
+<title>Painel do dono — Mytos</title>
+<link rel="icon" type="image/png" href="/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d3438;color:#eafffc;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:920px;margin:auto;padding:18px 16px 48px}
+.hero{background:linear-gradient(135deg,#063b3a,#1b7778);color:#fff;padding:26px 0 22px}
+.hero .wrap{padding-top:0;padding-bottom:0}
+.brand{font-weight:800;color:#8ff5ef}
+.hero h1{font-size:clamp(28px,7vw,44px);line-height:1.08;margin:12px 0 6px}
+.hero p{margin:0;color:#c8e6e1}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(53,198,192,.28);border-radius:18px;padding:20px;margin:18px 0}
+.panel h2{margin:0 0 6px;font-size:1.3rem}
+label{display:grid;gap:6px;margin:12px 0;font-weight:600}
+input{padding:13px;border:1px solid rgba(53,198,192,.45);border-radius:12px;font:inherit;width:100%;background:#062b2c;color:#eafffc;min-height:48px}
+input::placeholder{color:#78999b}
+button{background:#35c6c0;color:#063b3a;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;font:inherit;min-height:44px}
+button.secondary{background:rgba(53,198,192,.16);color:#8ff5ef;border:1px solid rgba(53,198,192,.4)}
+button.ghost{background:transparent;color:#8ff5ef;padding:10px 8px}
+button.danger{background:transparent;color:#ffb5b5;border:2px solid rgba(255,155,155,.65)}
+button.danger.armed{background:#7f1d1d;color:#fff;border-color:#ffb5b5}
+button:disabled{opacity:.55;cursor:wait}
+.hidden{display:none!important}
+.muted{color:#a9d8d8}
+.msg{color:#ffb5b5;min-height:1.2em}
+.msg.ok{color:#8ff5ef}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(53,198,192,.28);border-radius:16px;padding:16px 10px;text-align:center}
+.stat b{display:block;font-size:1.9rem;color:#8ff5ef;line-height:1.1}
+.stat span{color:#a9d8d8;font-size:.9rem}
+.stat.alert{border-color:rgba(255,181,181,.7)}
+.stat.alert b{color:#ffb5b5}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid rgba(53,198,192,.18)}
+.row:first-of-type{border-top:0}
+.avatar{position:relative;flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#1b7778;color:#eafffc;display:grid;place-items:center;font-weight:800;font-size:1.15rem;overflow:hidden}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.row-main{min-width:0;flex:1}
+.row-main b{display:block;overflow-wrap:anywhere}
+.row-main .sub{color:#a9d8d8;font-size:.92rem;overflow-wrap:anywhere}
+.row-side{flex:0 0 auto;text-align:right;color:#a9d8d8;font-size:.9rem}
+.badge{display:inline-block;border-radius:999px;padding:4px 11px;font-size:.82rem;font-weight:800;background:rgba(53,198,192,.18);color:#8ff5ef}
+.badge.warn{background:rgba(255,181,181,.16);color:#ffb5b5}
+.report{border:1px solid rgba(255,181,181,.35);border-radius:16px;padding:16px;margin:12px 0;background:rgba(255,255,255,.04)}
+.report h3{margin:0 0 4px;font-size:1.05rem}
+.report .details{color:#c8e6e1;overflow-wrap:anywhere;white-space:pre-wrap}
+.report-actions{display:grid;gap:10px;margin-top:14px}
+@media(min-width:560px){.report-actions{grid-template-columns:1fr 1fr}}
+.report-actions button{width:100%}
+.note{border:1px dashed rgba(53,198,192,.5);border-radius:14px;padding:14px;background:rgba(255,255,255,.04);color:#c8e6e1;margin:18px 0}
+.empty{color:#a9d8d8;padding:8px 0 2px}
+@media(max-width:560px){.stat b{font-size:1.55rem}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">Mytos</div>
+    <h1>Painel do dono</h1>
+    <p>Os números da sua rede: usuários, publicações, comunidades e denúncias.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="loginBox">
+    <h2>Entrar</h2>
+    <p class="muted">Entre com o seu e-mail de dono do Mytos. Sem esse login, esta página não mostra número nenhum.</p>
+    <form id="loginForm">
+      <label>Seu e-mail
+        <input id="email" type="email" autocomplete="username" inputmode="email" placeholder="silvamichel02@yahoo.com.br" required>
+      </label>
+      <label>Sua senha do Mytos
+        <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+      </label>
+      <button id="btnLogin" type="submit" style="width:100%">Entrar no painel</button>
+    </form>
+    <button id="btnForgot" class="ghost" type="button">Esqueci minha senha</button>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </section>
+
+  <section id="panelBox" class="hidden">
+    <div class="top-row">
+      <p class="muted" id="whoami" style="margin:0"></p>
+      <div>
+        <button id="btnRefresh" class="secondary" type="button">↻ Atualizar</button>
+        <button id="btnLogout" class="ghost" type="button">Sair</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="statUsers">–</b><span>usuários</span></div>
+      <div class="stat"><b id="statToday">–</b><span>cadastros hoje</span></div>
+      <div class="stat"><b id="statWeek">–</b><span>cadastros em 7 dias</span></div>
+      <div class="stat"><b id="statPosts">–</b><span>publicações</span></div>
+      <div class="stat"><b id="statComments">–</b><span>comentários</span></div>
+      <div class="stat"><b id="statCommunities">–</b><span>comunidades</span></div>
+      <div class="stat"><b id="statMessages">–</b><span>mensagens</span></div>
+      <div class="stat" id="statReportsBox"><b id="statReports">–</b><span>denúncias abertas</span></div>
+    </div>
+
+    <p class="msg" id="panelMsg" role="status"></p>
+
+    <section class="panel">
+      <h2>🛡️ Denúncias abertas</h2>
+      <p class="muted">Remover apaga o conteúdo de verdade. Se for perfil denunciado, avalie a pessoa dentro do Mytos e marque resolvida aqui.</p>
+      <div id="reportList"><p class="empty">Carregando…</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Usuários recentes</h2>
+      <p class="muted">Os 50 cadastros mais novos.</p>
+      <input id="search" type="search" placeholder="Buscar por nome ou @usuário…" aria-label="Buscar usuário">
+      <div id="userList"><p class="empty">Carregando…</p></div>
+    </section>
+
+    <section class="panel">
+      <h2>Comunidades</h2>
+      <p class="muted">Da maior para a menor, pelo número de membros.</p>
+      <div id="communityList"><p class="empty">Carregando…</p></div>
+    </section>
+
+    <div class="note">
+      <b>Se algum número aparecer “—” ou faltar gente:</b> confira se o SQL do painel
+      (<b>sql-painel-mytos.txt</b>) já foi rodado no Supabase do projeto <b>Mytos</b>.
+      É ele que libera o dono a enxergar a rede inteira. A moderação de dentro do
+      Mytos (no seu Perfil) continua funcionando do mesmo jeito.
+    </div>
+  </section>
+</main>
+
+<script>
+// ============================================================
+// Painel do dono — Mytos
+// A chave publishable é pública (a mesma do site). A trava de
+// verdade é o RLS no Supabase: só o e-mail do dono enxerga a
+// rede inteira e resolve/remove denúncias. Esconder o endereço
+// da página não é a segurança.
+// ============================================================
+const SB_URL = 'https://zjzwcbnshebgusxscvxv.supabase.co';
+const SB_KEY = 'sb_publishable_e6orIUfPN5YoKDbApFiV2A_t_GONaGE';
+const DONO_EMAIL = 'silvamichel02@yahoo.com.br';
+const SESSION_KEY = 'mytos_admin_session';
+
+let session = null;
+let users = [];
+let communities = [];
+let memberCounts = null; // null = não conseguiu contar
+let reports = [];
+
+const $ = s => document.querySelector(s);
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// --- Datas no fuso de São Paulo (cadastro "hoje" é hoje no Brasil) ---
+function partesSP(date) {
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  const p = {};
+  dtf.formatToParts(date).forEach(x => { p[x.type] = x.value; });
+  return { ano: Number(p.year), mes: Number(p.month), dia: Number(p.day) };
+}
+function offsetSPms(date) {
+  const dtf = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  });
+  const p = {};
+  dtf.formatToParts(date).forEach(x => { p[x.type] = x.value; });
+  const comoUTC = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day),
+    Number(p.hour) % 24, Number(p.minute), Number(p.second));
+  return comoUTC - Math.floor(date.getTime() / 1000) * 1000;
+}
+// Instante (ISO) da meia-noite de hoje em America/Sao_Paulo.
+function inicioDoDiaSP(agora) {
+  const ref = agora ? new Date(agora) : new Date();
+  const p = partesSP(ref);
+  const meiaNoiteUTC = Date.UTC(p.ano, p.mes - 1, p.dia);
+  const instante = meiaNoiteUTC - offsetSPms(new Date(meiaNoiteUTC));
+  return new Date(instante).toISOString();
+}
+// Últimos 7 dias contando hoje: desde a meia-noite de 6 dias atrás.
+function inicioJanela7DiasSP(agora) {
+  const inicio = new Date(inicioDoDiaSP(agora)).getTime();
+  return new Date(inicio - 6 * 86400000).toISOString();
+}
+
+// Total que o Supabase devolve no cabeçalho Content-Range ("0-0/123").
+function parseContentRange(valor) {
+  if (!valor) return null;
+  const m = String(valor).match(/\/(\d+)\s*$/);
+  return m ? Number(m[1]) : null;
+}
+
+// Membros por comunidade, contados no cliente.
+function contarMembros(linhas) {
+  const mapa = {};
+  (Array.isArray(linhas) ? linhas : []).forEach(l => {
+    if (l && l.community_id) mapa[l.community_id] = (mapa[l.community_id] || 0) + 1;
+  });
+  return mapa;
+}
+
+const ROTULO_ALVO = {
+  post: 'Publicação do mural',
+  comment: 'Comentário',
+  community_post: 'Publicação de comunidade',
+  profile: 'Perfil',
+  community: 'Comunidade'
+};
+const ROTULO_MOTIVO = {
+  spam: 'Spam/golpe',
+  ofensa: 'Ofensa/assédio',
+  conteudo_improprio: 'Conteúdo impróprio',
+  outro: 'Outro'
+};
+const TABELA_ALVO = {
+  post: 'posts',
+  comment: 'post_comments',
+  community_post: 'community_posts',
+  community: 'communities'
+};
+
+function formatarData(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return '—';
+  return d.toLocaleString('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+}
+function tempoAtras(iso) {
+  if (!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(diff) || diff < 0) return '';
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return 'agora mesmo';
+  if (min < 60) return 'há ' + min + ' min';
+  const h = Math.floor(min / 60);
+  if (h < 24) return 'há ' + h + 'h';
+  const dias = Math.floor(h / 24);
+  return dias === 1 ? 'há 1 dia' : 'há ' + dias + ' dias';
+}
+
+function storeSession() {
+  try {
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SESSION_KEY);
+  } catch (_) {}
+}
+function readStoredSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { return null; }
+}
+function setSessionFrom(data) {
+  session = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+    user: data.user || (session && session.user) || null
+  };
+  storeSession();
+}
+
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+  if (session && session.access_token) headers['Authorization'] = 'Bearer ' + session.access_token;
+  Object.assign(headers, opts.headers || {});
+  let r;
+  try {
+    r = await fetch(SB_URL + path, {
+      method: opts.method || 'GET', headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  } catch (e) {
+    throw new Error('Sem conexão com a nuvem. Confira a internet e tente de novo.');
+  }
+  let body = null;
+  const txt = await r.text();
+  if (txt) { try { body = JSON.parse(txt); } catch (_) { body = { message: txt }; } }
+  if (!r.ok) {
+    const err = new Error((body && (body.msg || body.message || body.error_description || body.error)) || ('Erro ' + r.status));
+    err.status = r.status; err.body = body; throw err;
+  }
+  return body;
+}
+
+// Contagem sem baixar os dados: HEAD + count=exact, total no Content-Range.
+async function contar(path) {
+  const headers = {
+    'apikey': SB_KEY,
+    'Prefer': 'count=exact',
+    'Range': '0-0',
+    'Range-Unit': 'items'
+  };
+  if (session && session.access_token) headers['Authorization'] = 'Bearer ' + session.access_token;
+  let r;
+  try {
+    r = await fetch(SB_URL + path, { method: 'HEAD', headers });
+  } catch (e) {
+    throw new Error('Sem conexão com a nuvem.');
+  }
+  if (!r.ok) throw new Error('Erro ' + r.status);
+  const total = parseContentRange(r.headers.get('content-range'));
+  if (total === null) throw new Error('O Supabase não devolveu a contagem.');
+  return total;
+}
+
+async function refreshSession() {
+  if (!session || !session.refresh_token) return false;
+  try {
+    const data = await api('/auth/v1/token?grant_type=refresh_token',
+      { method: 'POST', body: { refresh_token: session.refresh_token } });
+    setSessionFrom(data); return true;
+  } catch (e) { session = null; storeSession(); return false; }
+}
+async function ensureFresh() {
+  if (session && session.expires_at && session.expires_at * 1000 < Date.now() + 60000) await refreshSession();
+  return !!(session && session.access_token);
+}
+
+function loginMsg(t, ok) {
+  const m = $('#loginMsg'); m.textContent = t || ''; m.classList.toggle('ok', !!ok);
+}
+function panelMsg(t, ok) {
+  const m = $('#panelMsg'); m.textContent = t || ''; m.classList.toggle('ok', !!ok);
+}
+function friendlyError(e) {
+  const m = String((e && e.message) || '');
+  if (/invalid login credentials/i.test(m)) return 'E-mail ou senha não conferem.';
+  if (/email not confirmed/i.test(m)) return 'Falta confirmar o e-mail: abra a caixa de entrada (e o spam), toque no link de confirmação e depois entre aqui.';
+  if (/rate limit|too many/i.test(m)) return 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.';
+  return m || 'Algo deu errado. Tente de novo.';
+}
+
+function showLogin() {
+  $('#loginBox').classList.remove('hidden');
+  $('#panelBox').classList.add('hidden');
+}
+function showPanel() {
+  $('#loginBox').classList.add('hidden');
+  $('#panelBox').classList.remove('hidden');
+  $('#whoami').textContent = 'Logado como ' + ((session.user && session.user.email) || DONO_EMAIL);
+}
+
+function setStat(id, valor) {
+  $('#' + id).textContent = (valor === null || valor === undefined) ? '—' : valor;
+}
+
+async function loadAll() {
+  if (!await ensureFresh()) { showLogin(); loginMsg('Sua sessão expirou. Entre de novo.'); return; }
+  panelMsg('Carregando os números da rede…', true);
+  const faltou = [];
+  const hoje = encodeURIComponent(inicioDoDiaSP());
+  const semana = encodeURIComponent(inicioJanela7DiasSP());
+
+  const contagens = [
+    ['statUsers', 'usuários', '/rest/v1/profiles?select=id'],
+    ['statToday', 'cadastros de hoje', '/rest/v1/profiles?select=id&created_at=gte.' + hoje],
+    ['statWeek', 'cadastros em 7 dias', '/rest/v1/profiles?select=id&created_at=gte.' + semana],
+    ['statPosts', 'publicações', '/rest/v1/posts?select=id'],
+    ['statComments', 'comentários', '/rest/v1/post_comments?select=id'],
+    ['statCommunities', 'comunidades', '/rest/v1/communities?select=id'],
+    ['statMessages', 'mensagens', '/rest/v1/messages?select=id'],
+    ['statReports', 'denúncias abertas', '/rest/v1/reports?select=id&status=eq.aberta']
+  ];
+  await Promise.all(contagens.map(async ([id, rotulo, path]) => {
+    try { setStat(id, await contar(path)); }
+    catch (e) { setStat(id, null); faltou.push(rotulo); }
+  }));
+  atualizarAlertaDenuncias();
+
+  try {
+    const rows = await api('/rest/v1/profiles?select=id,username,full_name,avatar_url,created_at&order=created_at.desc&limit=50');
+    users = Array.isArray(rows) ? rows : [];
+  } catch (e) { users = []; faltou.push('lista de usuários'); }
+  renderUsers();
+
+  try {
+    const rows = await api('/rest/v1/communities?select=id,name,slug,created_at&order=created_at.desc&limit=100');
+    communities = Array.isArray(rows) ? rows : [];
+  } catch (e) { communities = []; faltou.push('lista de comunidades'); }
+  try {
+    const membros = await api('/rest/v1/community_members?select=community_id',
+      { headers: { 'Range': '0-9999', 'Range-Unit': 'items' } });
+    memberCounts = contarMembros(membros);
+  } catch (e) { memberCounts = null; faltou.push('membros das comunidades'); }
+  renderCommunities();
+
+  try {
+    const rows = await api('/rest/v1/reports?select=id,reporter_id,target_type,target_id,reason,details,status,created_at&status=eq.aberta&order=created_at.desc&limit=50');
+    reports = Array.isArray(rows) ? rows : [];
+  } catch (e) { reports = []; faltou.push('lista de denúncias'); }
+  renderReports();
+
+  if (faltou.length) {
+    panelMsg('Não consegui carregar: ' + faltou.join(', ') +
+      '. Confira se o SQL do painel (sql-painel-mytos.txt) já foi rodado no Supabase do Mytos e toque em Atualizar.');
+  } else {
+    panelMsg('');
+  }
+}
+
+function atualizarAlertaDenuncias() {
+  const n = Number($('#statReports').textContent);
+  $('#statReportsBox').classList.toggle('alert', Number.isFinite(n) && n > 0);
+}
+
+function renderUsers() {
+  const termo = ($('#search').value || '').trim().toLowerCase();
+  const visiveis = users.filter(u => {
+    if (!termo) return true;
+    return String(u.full_name || '').toLowerCase().includes(termo) ||
+           String(u.username || '').toLowerCase().includes(termo);
+  });
+  if (!visiveis.length) {
+    $('#userList').innerHTML = '<p class="empty">' +
+      (users.length ? 'Ninguém encontrado com essa busca.' : 'Nenhum usuário apareceu ainda.') + '</p>';
+    return;
+  }
+  $('#userList').innerHTML = visiveis.map(u => {
+    const nome = u.full_name || u.username || 'Sem nome';
+    const inicial = esc(String(nome).trim().charAt(0).toUpperCase() || '?');
+    const foto = (u.avatar_url && /^(https?:\/\/|\/)/.test(u.avatar_url))
+      ? '<img src="' + esc(u.avatar_url) + '" alt="" loading="lazy" onerror="this.remove()">'
+      : '';
+    const atras = tempoAtras(u.created_at);
+    return '<div class="row">' +
+      '<div class="avatar">' + inicial + foto + '</div>' +
+      '<div class="row-main"><b>' + esc(nome) + '</b>' +
+      '<span class="sub">@' + esc(u.username || 'sem-usuario') + '</span></div>' +
+      '<div class="row-side">' + esc(formatarData(u.created_at)) +
+      (atras ? '<br>' + esc(atras) : '') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderCommunities() {
+  if (!communities.length) {
+    $('#communityList').innerHTML = '<p class="empty">Nenhuma comunidade apareceu ainda.</p>';
+    return;
+  }
+  const ordenadas = communities.slice().sort((a, b) => {
+    const ma = memberCounts ? (memberCounts[a.id] || 0) : 0;
+    const mb = memberCounts ? (memberCounts[b.id] || 0) : 0;
+    return mb - ma;
+  });
+  $('#communityList').innerHTML = ordenadas.map(c => {
+    const membros = memberCounts ? (memberCounts[c.id] || 0) : null;
+    return '<div class="row">' +
+      '<div class="row-main"><b>' + esc(c.name || 'Sem nome') + '</b>' +
+      '<span class="sub">' + (c.slug ? esc(c.slug) + ' · ' : '') +
+      'criada em ' + esc(formatarData(c.created_at)) + '</span></div>' +
+      '<div class="row-side"><span class="badge">' +
+      (membros === null ? '— membros' : membros + (membros === 1 ? ' membro' : ' membros')) +
+      '</span></div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderReports() {
+  if (!reports.length) {
+    $('#reportList').innerHTML = '<p class="empty">Nenhuma denúncia aberta. Rede em paz. 🎉</p>';
+    return;
+  }
+  $('#reportList').innerHTML = reports.map(r => {
+    const alvo = ROTULO_ALVO[r.target_type] || r.target_type || 'Conteúdo';
+    const motivo = ROTULO_MOTIVO[r.reason] || r.reason || 'Outro';
+    const atras = tempoAtras(r.created_at);
+    const podeRemover = !!TABELA_ALVO[r.target_type];
+    return '<article class="report">' +
+      '<h3>' + esc(alvo) + ' <span class="badge warn">' + esc(motivo) + '</span></h3>' +
+      '<div class="sub muted">' + esc(formatarData(r.created_at)) + (atras ? ' (' + esc(atras) + ')' : '') + '</div>' +
+      (r.details ? '<p class="details">“' + esc(r.details) + '”</p>' : '') +
+      (r.target_type === 'profile'
+        ? '<p class="muted">Perfil denunciado: avalie a pessoa dentro do Mytos (bloquear/remover por lá) e marque resolvida aqui.</p>'
+        : '') +
+      '<div class="report-actions">' +
+        (podeRemover
+          ? '<button type="button" class="danger" data-remove="' + esc(r.id) + '">🛡️ Remover conteúdo</button>'
+          : '') +
+        '<button type="button" class="secondary" data-resolve="' + esc(r.id) + '">✓ Marcar resolvida</button>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+async function resolverDenuncia(id) {
+  const updated = await api('/rest/v1/reports?id=eq.' + encodeURIComponent(id), {
+    method: 'PATCH',
+    headers: { 'Prefer': 'return=representation' },
+    body: { status: 'resolvida', resolved_at: new Date().toISOString() }
+  });
+  if (!updated || !updated.length) {
+    throw new Error('O Supabase não confirmou. Confira se o SQL do lançamento/painel foi rodado no Supabase do Mytos.');
+  }
+  reports = reports.filter(r => String(r.id) !== String(id));
+  renderReports();
+  try {
+    setStat('statReports', await contar('/rest/v1/reports?select=id&status=eq.aberta'));
+  } catch (e) {
+    const atual = Number($('#statReports').textContent);
+    if (Number.isFinite(atual) && atual > 0) setStat('statReports', atual - 1);
+  }
+  atualizarAlertaDenuncias();
+}
+
+async function apagarLinhas(path) {
+  const apagadas = await api(path, {
+    method: 'DELETE',
+    headers: { 'Prefer': 'return=representation' }
+  });
+  return Array.isArray(apagadas) ? apagadas.length : 0;
+}
+
+async function removerConteudo(report) {
+  const tabela = TABELA_ALVO[report.target_type];
+  if (!tabela) throw new Error('Este tipo de denúncia se resolve dentro do Mytos.');
+  const alvoId = encodeURIComponent(report.target_id);
+  if (report.target_type === 'community') {
+    // Publicações e membros primeiro, a comunidade por último.
+    await apagarLinhas('/rest/v1/community_posts?community_id=eq.' + alvoId);
+    await apagarLinhas('/rest/v1/community_members?community_id=eq.' + alvoId);
+  }
+  const apagadas = await apagarLinhas('/rest/v1/' + tabela + '?id=eq.' + alvoId);
+  if (!apagadas) {
+    throw new Error('Não encontrei esse conteúdo para apagar (talvez já tenha sido removido, ou falta rodar o SQL no Supabase do Mytos). A denúncia continua aberta.');
+  }
+}
+
+async function acaoDenuncia(id, btn, remover) {
+  const report = reports.find(r => String(r.id) === String(id));
+  if (!report) return;
+  if (remover && !btn.classList.contains('armed')) {
+    // Confirmação em dois toques, sem janela do navegador.
+    btn.classList.add('armed');
+    btn.textContent = 'Tem certeza? Toque de novo para remover';
+    setTimeout(() => {
+      if (btn.isConnected) {
+        btn.classList.remove('armed');
+        btn.textContent = '🛡️ Remover conteúdo';
+      }
+    }, 6000);
+    return;
+  }
+  btn.disabled = true;
+  panelMsg(remover ? 'Removendo conteúdo…' : 'Marcando como resolvida…', true);
+  try {
+    if (!await ensureFresh()) throw new Error('Sua sessão expirou. Saia e entre de novo.');
+    if (remover) await removerConteudo(report);
+    await resolverDenuncia(id);
+    panelMsg(remover ? '🛡️ Conteúdo removido e denúncia resolvida.' : '✓ Denúncia marcada como resolvida.', true);
+  } catch (e) {
+    panelMsg('Não consegui: ' + friendlyError(e));
+    btn.disabled = false;
+    btn.classList.remove('armed');
+    if (remover) btn.textContent = '🛡️ Remover conteúdo';
+  }
+}
+
+async function doLogin(ev) {
+  ev.preventDefault();
+  const email = $('#email').value.trim().toLowerCase();
+  const pwd = $('#password').value;
+  if (!email || !pwd) return loginMsg('Preencha e-mail e senha.');
+  $('#btnLogin').disabled = true;
+  loginMsg('Entrando…', true);
+  try {
+    const data = await api('/auth/v1/token?grant_type=password',
+      { method: 'POST', body: { email: email, password: pwd } });
+    setSessionFrom(data);
+    if (!session.user) { session.user = await api('/auth/v1/user'); storeSession(); }
+    const logado = String((session.user && session.user.email) || '').toLowerCase();
+    if (logado !== DONO_EMAIL) {
+      session = null; storeSession();
+      loginMsg('Este painel é só do dono do Mytos. Entre com o e-mail ' + DONO_EMAIL + '.');
+      return;
+    }
+    loginMsg('');
+    showPanel();
+    await loadAll();
+  } catch (e) {
+    loginMsg(friendlyError(e));
+  } finally {
+    $('#btnLogin').disabled = false;
+  }
+}
+
+async function doForgot() {
+  const email = $('#email').value.trim().toLowerCase() || DONO_EMAIL;
+  $('#btnForgot').disabled = true;
+  try {
+    await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(window.location.origin + '/'), {
+      method: 'POST',
+      body: { email: email }
+    });
+    loginMsg('Se esse e-mail tiver conta no Mytos, o link foi enviado. Ele abre o Mytos para você criar a nova senha; depois volte aqui e entre no painel. Confira a caixa de entrada e o spam.', true);
+  } catch (e) {
+    loginMsg(friendlyError(e));
+  } finally {
+    $('#btnForgot').disabled = false;
+  }
+}
+
+async function init() {
+  $('#loginForm').addEventListener('submit', doLogin);
+  $('#btnForgot').addEventListener('click', doForgot);
+  $('#btnRefresh').addEventListener('click', loadAll);
+  $('#btnLogout').addEventListener('click', () => {
+    session = null; storeSession();
+    users = []; communities = []; reports = []; memberCounts = null;
+    showLogin(); loginMsg('Você saiu do painel.', true);
+  });
+  $('#search').addEventListener('input', renderUsers);
+  $('#reportList').addEventListener('click', ev => {
+    const btnRemove = ev.target.closest('[data-remove]');
+    if (btnRemove) { acaoDenuncia(btnRemove.getAttribute('data-remove'), btnRemove, true); return; }
+    const btnResolve = ev.target.closest('[data-resolve]');
+    if (btnResolve) acaoDenuncia(btnResolve.getAttribute('data-resolve'), btnResolve, false);
+  });
+
+  session = readStoredSession();
+  if (session && session.access_token && await ensureFresh()) {
+    try {
+      if (!session.user) { session.user = await api('/auth/v1/user'); storeSession(); }
+      if (String((session.user && session.user.email) || '').toLowerCase() === DONO_EMAIL) {
+        showPanel();
+        await loadAll();
+        return;
+      }
+    } catch (_) { /* cai para o login abaixo */ }
+    session = null; storeSession();
+  }
+  showLogin();
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', init);
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    esc, inicioDoDiaSP, inicioJanela7DiasSP, parseContentRange,
+    contarMembros, ROTULO_ALVO, ROTULO_MOTIVO, TABELA_ALVO
+  };
+}
+</script>
+</body>
+</html>
