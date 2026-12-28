@@ -1648,6 +1648,107 @@ body.mytos-ia-open { overflow: hidden; }
     opacity: 0.9;
     line-height: 1.5;
 }
+        /* LANÇAMENTO DENTRO DA LEI — denúncia, bloqueio, moderação */
+        .mytos-legal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .mytos-legal-small-button {
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.08);
+            color: inherit;
+            cursor: pointer;
+        }
+        .mytos-legal-owner-button {
+            border-color: rgba(255,180,84,0.8);
+            background: rgba(255,140,0,0.18);
+        }
+        .mytos-legal-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0,0,0,0.65);
+        }
+        .mytos-legal-dialog {
+            width: 100%;
+            max-width: 460px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            padding: 22px;
+            border-radius: 16px;
+            background: #0d3438;
+            color: #ffffff;
+            border: 1px solid rgba(53,198,192,0.45);
+        }
+        .mytos-legal-dialog label {
+            display: block;
+            margin: 14px 0 6px;
+            font-weight: bold;
+        }
+        .mytos-legal-dialog select,
+        .mytos-legal-dialog textarea,
+        .mytos-legal-dialog input {
+            width: 100%;
+            padding: 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.08);
+            color: #ffffff;
+        }
+        .mytos-legal-dialog select option { color: #111111; }
+        .mytos-legal-dialog-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .mytos-legal-dialog-actions button { flex: 1; }
+        .mytos-legal-danger {
+            background: #b3261e !important;
+            color: #ffffff !important;
+        }
+        .mytos-legal-status {
+            min-height: 1.2em;
+            margin-top: 12px;
+            color: #8ff5ef;
+        }
+        .mytos-legal-blocked-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+        .mytos-legal-report-card {
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.14);
+        }
+        .signup-terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 16px 0 4px;
+            text-align: left;
+            line-height: 1.45;
+        }
+        .signup-terms input {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            flex: 0 0 auto;
+        }
 </style>
     
 
@@ -1862,6 +1963,20 @@ body.mytos-ia-open { overflow: hidden; }
                     required
                 >
 
+                <label class="signup-terms" for="signupTermsAccepted">
+                    <input
+                        id="signupTermsAccepted"
+                        type="checkbox"
+                        required
+                    >
+                    <span>
+                        Li e aceito os
+                        <a href="#" id="signupTermsLink">Termos de Uso</a>
+                        e a
+                        <a href="#" id="signupPrivacyLink">Política de Privacidade</a>
+                        do Mytos.
+                    </span>
+                </label>
                 <div
                     id="signupMessage"
                     class="message"
@@ -1964,81 +2079,201 @@ body.mytos-ia-open { overflow: hidden; }
      ÁREA PRINCIPAL DO MYTOS
      ========================================== -->
 
-<!-- TERMOS E PRIVACIDADE (rascunho) -->
+<!-- TERMOS E PRIVACIDADE (versão completa de 28/12/2026) -->
 <div id="legalModal" class="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
     <div class="legal-dialog">
 
         <div id="termsText">
-            <h2 id="legalTitle">Termos de Uso</h2>
-            <p class="legal-draft">
-                Rascunho de 27/12/2026, ainda sem revisão jurídica.
-            </p>
-            <p>
-                O MYTOS é uma rede social operada por Marcelo Michel.
-                Contato: silvamichel02@yahoo.com.br.
-            </p>
-            <h3>Quem pode usar</h3>
-            <p>
-                O cadastro é destinado a pessoas com 18 anos ou mais.
-                Você é responsável pela sua conta, pela sua senha e
-                por tudo o que publicar nela.
-            </p>
-            <h3>Regras da comunidade</h3>
+            <h2 id="legalTitle">Termos de Uso do Mytos</h2>
+            <p>Última atualização: 28/12/2026</p>
+            <p>Bem-vindo ao Mytos. Estes Termos explicam, em linguagem simples, as regras para usar a plataforma. Ao criar uma conta ou usar o Mytos, você concorda com eles. Se não concordar, não use o serviço.</p>
+            <h3>1. O que é o Mytos</h3>
+            <p>O Mytos (meumytos.com.br) é uma rede social e comunidade online operada por <strong>Marcelo Michel</strong>. Nela você pode criar um perfil, publicar no mural, comentar, curtir, fazer amigos, trocar mensagens, participar de comunidades e conversar com a MYTOS IA, nossa assistente virtual.</p>
+            <p>O Mytos está em desenvolvimento. Recursos podem ser criados, mudados, pausados ou encerrados. Hoje o uso é gratuito; se um dia houver planos pagos, as condições serão apresentadas antes de qualquer cobrança, e ninguém será cobrado sem aceitar.</p>
+            <p>Contato: <strong>silvamichel02@yahoo.com.br</strong></p>
+            <h3>2. Quem pode usar</h3>
             <ul>
-                <li>Trate as pessoas com respeito: sem assédio, ódio ou ameaças.</li>
-                <li>Não publique conteúdo ilegal, fraudulento ou enganoso.</li>
-                <li>Não faça spam nem tente invadir contas ou o sistema.</li>
-                <li>Publique apenas conteúdo que você tem direito de compartilhar.</li>
+            <li>O cadastro é destinado a pessoas com <strong>18 anos ou mais</strong>. Ao se cadastrar, você declara que tem 18 anos ou mais e que as informações fornecidas (nome, nome de usuário, data de nascimento e e-mail) são verdadeiras.</li>
+            <li>Contas de menores de 18 anos, ou criadas com dados falsos, podem ser removidas quando descobertas.</li>
+            <li>Você é responsável pela sua conta e pela sua senha. Não compartilhe sua senha com ninguém. Tudo o que for feito na sua conta é considerado feito por você.</li>
+            <li>Uma pessoa, uma conta. Não crie contas falsas para enganar, perseguir ou burlar suspensões.</li>
             </ul>
-            <p>
-                Conteúdo ou contas que quebrarem estas regras podem ser
-                removidos ou suspensos.
-            </p>
-            <h3>O serviço</h3>
-            <p>
-                O MYTOS está em desenvolvimento e pode mudar, pausar ou
-                encerrar recursos. Não garantimos disponibilidade contínua.
-            </p>
+            <h3>3. Regras de conduta da comunidade</h3>
+            <p>O Mytos quer ser uma comunidade sem ruído. Ao usar a plataforma, você concorda em <strong>não</strong>:</p>
+            <ul>
+            <li>assediar, ameaçar, humilhar ou discriminar qualquer pessoa;</li>
+            <li>publicar conteúdo ilegal, fraudulento, enganoso ou que incentive crime ou violência;</li>
+            <li>publicar conteúdo sexual envolvendo menores de idade — isso é crime e será denunciado às autoridades;</li>
+            <li>divulgar dados pessoais de terceiros sem autorização (endereço, telefone, documentos, fotos íntimas etc.);</li>
+            <li>fazer spam, propaganda enganosa, correntes ou esquemas de golpe;</li>
+            <li>publicar conteúdo que você não tem direito de compartilhar (texto, foto, música ou vídeo de outra pessoa sem permissão);</li>
+            <li>tentar invadir contas, o sistema ou os dados de outros usuários, nem usar robôs para coletar dados da plataforma;</li>
+            <li>se passar por outra pessoa ou por uma empresa.</li>
+            </ul>
+            <p>Comunidades podem ter regras próprias definidas pelos seus donos, desde que não contrariem estes Termos.</p>
+            <h3>4. Seu conteúdo é seu</h3>
+            <ul>
+            <li>O que você publica (posts, comentários, fotos, mensagens) continua sendo <strong>seu</strong>. Você não perde a propriedade do seu conteúdo ao publicar no Mytos.</li>
+            <li>Ao publicar, você concede ao Mytos uma licença gratuita e não exclusiva para armazenar, exibir e distribuir esse conteúdo <strong>dentro da plataforma</strong>, apenas para o funcionamento do serviço (por exemplo: mostrar seu post no mural, sua foto no perfil, a capa da sua comunidade). Essa licença termina quando você apaga o conteúdo ou a conta, respeitados os prazos técnicos de cópias de segurança.</li>
+            <li>Você é responsável pelo que publica e garante que tem direito de compartilhar aquilo.</li>
+            </ul>
+            <h3>5. Moderação</h3>
+            <p>Para manter a comunidade segura, o Mytos pode, a qualquer momento:</p>
+            <ul>
+            <li>remover conteúdo que quebre estes Termos ou a lei;</li>
+            <li>limitar, suspender ou encerrar contas que descumprirem as regras, de forma proporcional à gravidade e à repetição;</li>
+            <li>agir diante de denúncias de usuários e de notificações previstas em lei, inclusive removendo conteúdo ilícito quando notificado.</li>
+            </ul>
+            <p>Se você encontrar conteúdo que quebra as regras, denuncie pelos canais da plataforma ou pelo e-mail de contato. Se a sua conta for suspensa e você entender que houve erro, escreva para o contato acima para pedir revisão.</p>
+            <h3>6. MYTOS IA</h3>
+            <ul>
+            <li>A MYTOS IA é uma assistente virtual baseada em inteligência artificial de terceiros (Google Gemini). As respostas são geradas automaticamente e <strong>podem conter erros</strong>.</li>
+            <li>A IA não é médica, psicóloga, advogada nem qualquer outro profissional. Não tome decisões importantes de saúde, dinheiro ou direito com base apenas nas respostas dela; procure um profissional qualificado.</li>
+            <li>Não envie à IA dados pessoais sensíveis seus ou de terceiros. Como as perguntas são processadas, está explicado na Política de Privacidade.</li>
+            </ul>
+            <h3>7. Disponibilidade do serviço</h3>
+            <p>Trabalhamos para manter o Mytos no ar, mas não garantimos funcionamento contínuo e sem erros. O serviço pode passar por manutenção, falhas de provedores ou interrupções. Faça cópia do que for importante para você; não garantimos guardar seu conteúdo para sempre.</p>
+            <h3>8. Encerramento da conta</h3>
+            <ul>
+            <li>Você pode encerrar sua conta a qualquer momento pelos canais da plataforma ou pedindo pelo e-mail de contato. Ao encerrar, seu perfil e seu conteúdo são removidos, conforme a Política de Privacidade e os prazos legais de guarda.</li>
+            <li>O Mytos pode encerrar contas que quebrarem estes Termos, conforme a seção de moderação.</li>
+            <li>Se o serviço for encerrado definitivamente, avisaremos com antecedência razoável pelos canais disponíveis.</li>
+            </ul>
+            <h3>9. Responsabilidade</h3>
+            <p>O Mytos é oferecido &quot;como está&quot;. Na medida permitida pela lei, não respondemos por danos decorrentes do uso da plataforma, de conteúdo publicado por usuários ou de respostas da IA. Nada nestes Termos limita direitos que a lei garante a você como consumidor e titular de dados.</p>
+            <h3>10. Mudanças nestes Termos</h3>
+            <p>Estes Termos podem ser atualizados. Mudanças importantes serão avisadas na plataforma ou por e-mail, com a nova data no topo desta página. Continuar usando o Mytos depois da mudança significa aceitar a nova versão.</p>
+            <h3>11. Lei aplicável e contato</h3>
+            <p>Estes Termos são regidos pela lei brasileira. Dúvidas, denúncias e pedidos: <strong>silvamichel02@yahoo.com.br</strong> — Marcelo Michel, responsável pelo Mytos.</p>
         </div>
 
         <div id="privacyText" style="display:none">
-            <h2>Política de Privacidade</h2>
-            <p class="legal-draft">
-                Rascunho de 27/12/2026, ainda sem revisão jurídica.
-            </p>
-            <p>
-                Responsável pelo MYTOS: Marcelo Michel.
-                Contato: silvamichel02@yahoo.com.br.
-            </p>
-            <h3>Dados que coletamos</h3>
-            <p>
-                Dados de cadastro e perfil (nome, nome de usuário,
-                data de nascimento, e-mail, foto e bio) e o conteúdo
-                que você publica ou envia na plataforma, como posts,
-                comentários e mensagens.
-            </p>
-            <h3>Para que usamos</h3>
-            <p>
-                Para criar e proteger sua conta, mostrar seu perfil e
-                suas publicações, permitir conversas e comunidades e
-                manter a segurança da plataforma. Não vendemos seus dados.
-            </p>
-            <h3>Quem processa</h3>
-            <p>
-                Usamos o Supabase para autenticação e banco de dados.
-                Seus dados ficam armazenados nos servidores desse provedor.
-            </p>
-            <h3>Seus direitos (LGPD)</h3>
-            <p>
-                Você pode pedir acesso, correção ou exclusão dos seus
-                dados pessoais pelo e-mail de contato acima.
-            </p>
+            <h2>Política de Privacidade do Mytos</h2>
+            <p>Última atualização: 28/12/2026</p>
+            <p>Esta política explica, em linguagem simples, quais dados o Mytos (meumytos.com.br) coleta, para que usa, com quem compartilha e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD).</p>
+            <p><strong>Responsável pelo Mytos e pelos dados:</strong> Marcelo Michel</p>
+            <p><strong>Contato para assuntos de privacidade:</strong> silvamichel02@yahoo.com.br</p>
+            <h3>1. Dados que coletamos</h3>
+            <ul>
+            <li><strong>Cadastro e perfil:</strong> nome, nome de usuário (@), data de nascimento (para confirmar que você tem 18 anos ou mais), e-mail, foto de perfil e bio.</li>
+            <li><strong>Conteúdo que você cria:</strong> posts, comentários, curtidas, fotos (incluindo capas de comunidades), mensagens trocadas com outros usuários e conversas com a MYTOS IA.</li>
+            <li><strong>Relações na plataforma:</strong> pedidos de amizade, amigos, comunidades das quais participa e notificações geradas para você (curtida, comentário, pedido de amizade, mensagem nova).</li>
+            <li><strong>Dados técnicos mínimos:</strong> informações necessárias para o funcionamento e a segurança do serviço, como registros de acesso tratados pelos nossos provedores.</li>
+            </ul>
+            <p>Não coletamos dados além do necessário para a plataforma funcionar. <strong>Não vendemos seus dados</strong> e não usamos seus dados para publicidade de terceiros.</p>
+            <h3>2. Para que usamos seus dados</h3>
+            <ul>
+            <li>Criar, proteger e recuperar sua conta (login, confirmação e recuperação de senha).</li>
+            <li>Mostrar seu perfil, suas publicações e as comunidades para você e para os outros usuários, conforme o funcionamento da rede.</li>
+            <li>Permitir amigos, mensagens, comentários, curtidas e notificações.</li>
+            <li>Responder suas perguntas na MYTOS IA (veja a seção 3).</li>
+            <li>Manter a segurança da plataforma, prevenir abuso e cumprir obrigações legais.</li>
+            </ul>
+            <h3>3. Quem processa seus dados (processadores)</h3>
+            <p>Para funcionar, o Mytos usa serviços de terceiros que tratam dados em nosso nome:</p>
+            <ul>
+            <li><strong>Supabase</strong> — autenticação (login e senha), banco de dados e armazenamento. É onde ficam sua conta, perfil, posts, mensagens e notificações, nos servidores desse provedor.</li>
+            <li><strong>Google (Gemini)</strong> — a MYTOS IA usa a inteligência artificial do Google para gerar as respostas. Quando você pergunta algo à IA, <strong>a pergunta é enviada ao Google</strong> para gerar a resposta. Enviamos só o texto da pergunta e o contexto da conversa com a IA, sem o seu nome, e-mail ou dados da sua conta. No plano gratuito que usamos hoje, o Google pode usar o conteúdo enviado para melhorar os produtos dele, conforme os termos do Google. Por isso: <strong>não escreva dados pessoais sensíveis nas perguntas à IA</strong> (documentos, senhas, dados de saúde, dados de terceiros).</li>
+            </ul>
+            <p>Não compartilhamos seus dados com outros terceiros, exceto quando a lei ou uma ordem de autoridade competente exigir.</p>
+            <h3>4. O que outros usuários veem</h3>
+            <p>Por ser uma rede social, parte do que você publica é visível para outros usuários: seu nome, @usuário, foto, bio, posts, comentários e participação em comunidades. Mensagens privadas são visíveis apenas para quem participa da conversa. Pense antes de publicar: o que você posta pode ser visto, copiado ou compartilhado por outras pessoas fora do nosso controle.</p>
+            <h3>5. Seus direitos (LGPD)</h3>
+            <p>Você pode, a qualquer momento, pedir pelo e-mail <strong>silvamichel02@yahoo.com.br</strong>:</p>
+            <ul>
+            <li><strong>acesso</strong> aos dados pessoais que temos sobre você;</li>
+            <li><strong>correção</strong> de dados incompletos, inexatos ou desatualizados;</li>
+            <li><strong>exclusão</strong> dos seus dados e da sua conta;</li>
+            <li><strong>informação</strong> sobre com quem compartilhamos seus dados;</li>
+            <li><strong>oposição ou limitação</strong> de tratamentos, nos casos previstos em lei.</li>
+            </ul>
+            <p>Responderemos em prazo razoável, confirmando sua identidade antes de entregar ou apagar dados, para proteger sua conta. Alguns dados podem precisar ser guardados por prazo legal mesmo após o pedido de exclusão (por exemplo, registros de acesso exigidos pelo Marco Civil da Internet); nesses casos, explicaremos o motivo.</p>
+            <h3>6. Por quanto tempo guardamos</h3>
+            <p>Guardamos seus dados enquanto sua conta existir. Ao excluir a conta, removemos seu perfil e seu conteúdo dos sistemas ativos, respeitados os prazos legais de guarda e o tempo técnico de eliminação das cópias de segurança. Conteúdo que outros usuários copiaram ou compartilharam fora da plataforma não está sob nosso controle.</p>
+            <h3>7. Segurança</h3>
+            <p>Usamos provedores reconhecidos (Supabase e Google), conexão criptografada (HTTPS) e regras de acesso no banco de dados para que cada usuário só acesse o que deve. Nenhum sistema é 100% seguro: proteja sua senha, não a reutilize em outros sites e desconfie de mensagens pedindo sua senha — o Mytos nunca pede sua senha por e-mail ou mensagem.</p>
+            <p>Se ocorrer um incidente de segurança relevante com dados pessoais, comunicaremos os afetados e a Autoridade Nacional de Proteção de Dados (ANPD) nos prazos da lei.</p>
+            <h3>8. Menores de idade</h3>
+            <p>O Mytos é destinado a pessoas com <strong>18 anos ou mais</strong>. Não coletamos intencionalmente dados de menores. Se identificarmos uma conta de menor de 18 anos, ela será removida. Se você é responsável por um menor e acredita que ele criou uma conta, escreva para o contato acima.</p>
+            <h3>9. Mudanças nesta política</h3>
+            <p>Esta política pode ser atualizada. Mudanças importantes serão avisadas na plataforma ou por e-mail, com a nova data no topo desta página.</p>
+            <h3>10. Contato</h3>
+            <p>Dúvidas ou pedidos sobre seus dados: <strong>silvamichel02@yahoo.com.br</strong> — Marcelo Michel, responsável pelo Mytos.</p>
         </div>
 
         <button id="closeLegal" type="button">
             Fechar
         </button>
 
+    </div>
+</div>
+
+<!-- DENÚNCIA -->
+<div id="reportModal" class="mytos-legal-modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="mytos-legal-dialog">
+        <h2 id="reportTitle">⚑ Denunciar</h2>
+        <p id="reportTargetLabel"></p>
+        <label for="reportReason">Motivo</label>
+        <select id="reportReason">
+            <option value="spam">Spam ou golpe</option>
+            <option value="ofensa">Ofensa ou assédio</option>
+            <option value="conteudo_improprio">Conteúdo impróprio</option>
+            <option value="outro">Outro</option>
+        </select>
+        <label for="reportDetails">Detalhes (opcional)</label>
+        <textarea id="reportDetails" maxlength="1000" rows="3"
+            placeholder="Conte em poucas palavras o que aconteceu..."></textarea>
+        <p>
+            A denúncia vai para o responsável pelo Mytos, que avalia
+            e remove o conteúdo se ele quebrar as regras.
+        </p>
+        <div id="reportStatus" class="mytos-legal-status" role="status"></div>
+        <div class="mytos-legal-dialog-actions">
+            <button id="reportCancelButton" type="button" class="secondary-button">
+                Cancelar
+            </button>
+            <button id="reportSendButton" type="button">
+                Enviar denúncia
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- EXCLUIR CONTA -->
+<div id="deleteAccountModal" class="mytos-legal-modal" role="dialog" aria-modal="true" aria-labelledby="deleteAccountTitle">
+    <div class="mytos-legal-dialog">
+        <h2 id="deleteAccountTitle">Excluir minha conta</h2>
+        <p><strong>Isso apaga para sempre:</strong></p>
+        <ul>
+            <li>seu perfil, foto e bio;</li>
+            <li>suas publicações e comentários;</li>
+            <li>suas curtidas, amizades e pedidos;</li>
+            <li>suas mensagens e conversas com a MYTOS IA;</li>
+            <li>suas notificações e bloqueios.</li>
+        </ul>
+        <p>
+            Comunidades que você criou passam para o participante
+            mais antigo; se não houver ninguém, a comunidade também
+            é apagada. <strong>Não tem como desfazer.</strong>
+        </p>
+        <label for="deleteAccountConfirmInput">
+            Para confirmar, digite EXCLUIR
+        </label>
+        <input
+            id="deleteAccountConfirmInput"
+            type="text"
+            autocomplete="off"
+            placeholder="EXCLUIR"
+        >
+        <div id="deleteAccountStatus" class="mytos-legal-status" role="status"></div>
+        <div class="mytos-legal-dialog-actions">
+            <button id="deleteAccountCancelButton" type="button" class="secondary-button">
+                Cancelar
+            </button>
+            <button id="deleteAccountConfirmButton" type="button" class="mytos-legal-danger">
+                Excluir minha conta para sempre
+            </button>
+        </div>
     </div>
 </div>
 
@@ -2228,6 +2463,7 @@ body.mytos-ia-open { overflow: hidden; }
         <p id="communityDetailDescription"></p>
         <p id="communityMemberCount">Participantes: 0</p>
 
+        <div id="communityLegalActions" class="mytos-legal-actions"></div>
         <button id="communityMembershipButton" type="button">
             Participar da comunidade
         </button>
@@ -2325,6 +2561,11 @@ body.mytos-ia-open { overflow: hidden; }
 </div>
 <!-- FIM DA ÁREA DE NOTIFICAÇÕES -->
 
+<div id="moderationArea" style="display: none; margin-top: 20px;">
+    <div id="moderationReportsList">
+        <p>Carregando denúncias...</p>
+    </div>
+</div>
     </section>
 
 
@@ -2506,6 +2747,39 @@ body.mytos-ia-open { overflow: hidden; }
 
             </div>
 
+            <!-- PRIVACIDADE E SEGURANÇA -->
+            <div id="legalProfileArea" style="margin-top:28px;text-align:left;">
+                <h3>Privacidade e segurança</h3>
+                <p>
+                    <a href="#" id="profileTermsLink">Termos de Uso</a>
+                    •
+                    <a href="#" id="profilePrivacyLink">Política de Privacidade</a>
+                </p>
+                <h4 style="margin-top:20px;">Pessoas bloqueadas</h4>
+                <div id="blockedUsersList">
+                    <p>Carregando bloqueios...</p>
+                </div>
+                <button
+                    id="ownerModerationButton"
+                    type="button"
+                    style="display:none;margin-top:20px;"
+                >
+                    🛡️ Moderação — denúncias
+                </button>
+                <hr style="margin:24px 0;border-color:rgba(255,255,255,0.15);">
+                <h4>Excluir minha conta</h4>
+                <p>
+                    Apaga sua conta e seus dados do Mytos para sempre,
+                    como garante a LGPD. Não tem como desfazer.
+                </p>
+                <button
+                    id="deleteAccountButton"
+                    type="button"
+                    class="danger-button"
+                >
+                    Excluir minha conta
+                </button>
+            </div>
         </section>
 
 
@@ -2770,7 +3044,7 @@ const avatarStatus =
 window.supabaseClient = supabaseClient;
         
 /* ==========================================
-   MYTOS IA — INTEGRAÇÃO COM A BELLA IA
+   MYTOS IA — INTEGRAÇÃO
    ========================================== */
 
 const mytosIAInput =
@@ -2805,7 +3079,7 @@ function addMytosIAMessage(role, content) {
     const author = document.createElement("strong");
 
     author.textContent =
-        role === "user" ? "Você" : "Bella IA";
+        role === "user" ? "Você" : "MYTOS IA";
 
     const message = document.createElement("p");
 
@@ -2840,7 +3114,7 @@ async function sendMytosIAMessage() {
     mytosIASend.disabled = true;
     mytosIAInput.disabled = true;
 
-    mytosIASend.textContent = "Bella IA pensando...";
+    mytosIASend.textContent = "MYTOS IA pensando...";
     mytosIANotice.textContent = "Enviando mensagem...";
 
     try {
@@ -2881,7 +3155,7 @@ async function sendMytosIAMessage() {
 
         if (!data || !data.answer || !data.conversation_id) {
             throw new Error(
-                data?.error || "A Bella IA não retornou uma resposta válida."
+                data?.error || "A MYTOS IA não retornou uma resposta válida."
             );
         }
 
@@ -2895,12 +3169,12 @@ async function sendMytosIAMessage() {
         mytosIAInput.value = "";
 
         mytosIANotice.textContent =
-            "Bella IA respondeu com sucesso!";
+            "MYTOS IA respondeu com sucesso!";
 
     } catch (error) {
 
         console.error(
-            "Erro ao enviar mensagem para Bella IA:",
+            "Erro ao enviar mensagem para a MYTOS IA:",
             error
         );
 
@@ -3838,6 +4112,9 @@ const visibleProfiles = profiles || [];
                 showAddState();
             }
 
+            if (window.mytosLegalEnhancePerson) {
+                window.mytosLegalEnhancePerson(card, profile);
+            }
             friendsList.appendChild(card);
         });
 
@@ -4338,6 +4615,9 @@ card.addEventListener("keydown", function (event) {
     }
 });
 
+if (window.mytosLegalEnhancePerson) {
+    window.mytosLegalEnhancePerson(card, profile);
+}
 list.appendChild(card);
 
         });
@@ -4512,6 +4792,9 @@ function renderMytosCommunities() {
             mytosCommunityThumb(community),
             title, description, openButton
         );
+        if (window.mytosLegalEnhanceCommunityCard) {
+            window.mytosLegalEnhanceCommunityCard(card, community);
+        }
         communitiesList.appendChild(card);
     });
 }
@@ -4736,6 +5019,10 @@ window.openCommunity = async function (communityId) {
         communityMemberCount.textContent =
             "Participantes: " + (members || []).length;
 
+        if (window.mytosLegalEnhanceCommunityDetail) {
+            window.mytosLegalEnhanceCommunityDetail(community, user);
+        }
+
         const communityMeta =
             document.getElementById("communityDetailMeta");
         if (communityMeta) {
@@ -4931,6 +5218,9 @@ async function loadMytosCommunityPosts(communityId) {
         content.textContent = post.content;
 
         card.append(author, date, content);
+        if (window.mytosLegalEnhanceCommunityPost) {
+            window.mytosLegalEnhanceCommunityPost(card, post);
+        }
         communityPostsList.appendChild(card);
     });
 }
@@ -5630,6 +5920,17 @@ signupForm.addEventListener("submit", async function (event) {
         return;
     }
 
+    const termsAccepted =
+        document.getElementById("signupTermsAccepted");
+
+    if (!termsAccepted || !termsAccepted.checked) {
+        showSignupMessage(
+            "Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.",
+            "error"
+        );
+        return;
+    }
+
     if (password !== confirmPassword) {
         showSignupMessage("As senhas não coincidem.", "error");
         return;
@@ -5646,7 +5947,9 @@ signupForm.addEventListener("submit", async function (event) {
                 data: {
                     full_name: fullName,
                     username: username,
-                    birth_date: birthDate
+                    birth_date: birthDate,
+                    terms_accepted_at: new Date().toISOString(),
+                    terms_version: "2026-12-28"
                 }
             }
         });
@@ -6658,6 +6961,10 @@ async function loadComments() {
                 commentContent
             );
 
+            if (window.mytosLegalEnhanceComment) {
+                window.mytosLegalEnhanceComment(commentItem, comment);
+            }
+
             commentsList.appendChild(
                 commentItem
             );
@@ -6870,6 +7177,13 @@ await loadComments();
                     }
                 );
 
+
+            if (window.mytosLegalEnhancePost) {
+                window.mytosLegalEnhancePost(
+                    postCard, post, currentUserId,
+                    sessionData.session.user.email
+                );
+            }
 
             postsList.appendChild(
                 postCard
@@ -7169,6 +7483,13 @@ if (messagesArea) {
     messagesArea.style.display = "none";
 }
 
+const moderationAreaNav =
+    document.getElementById("moderationArea");
+
+if (moderationAreaNav) {
+    moderationAreaNav.style.display = "none";
+}
+
 const publicProfileTitle =
     document.getElementById("navFeatureTitle");
 
@@ -7317,6 +7638,9 @@ window.loadMyCommunities = async function () {
       card.append(
         mytosCommunityThumb(community), title, description, button
       );
+      if (window.mytosLegalEnhanceCommunityCard) {
+        window.mytosLegalEnhanceCommunityCard(card, community);
+      }
       list.appendChild(card);
     });
   } catch (error) {
@@ -7534,6 +7858,10 @@ backButton.addEventListener("click", function () {
             postsArea
         );
 
+        if (window.mytosLegalEnhancePublicProfile) {
+            window.mytosLegalEnhancePublicProfile(content, profile);
+        }
+
         const { data: posts, error: postsError } =
             await window.supabaseClient
                 .from("posts")
@@ -7567,6 +7895,14 @@ backButton.addEventListener("click", function () {
             text.textContent = post.content || "";
 
             card.append(date, text);
+            if (window.mytosLegalEnhancePost) {
+                window.mytosLegalEnhancePost(
+                    card,
+                    { id: post.id, user_id: profileId },
+                    currentUser.id,
+                    currentUser.email
+                );
+            }
             postsArea.appendChild(card);
         });
 
@@ -9074,6 +9410,841 @@ try {
         if (document.visibilityState === "visible") refreshBadge();
     }, 30000);
 })();
+</script>
+
+<script>
+
+/* ==========================================
+   MYTOS — LANÇAMENTO DENTRO DA LEI (28/12/2026)
+   Excluir conta (LGPD), denúncia, bloqueio,
+   moderação do dono e aceite dos Termos.
+   Depende do SQL sql-lancamento.txt já rodado.
+   Sem o SQL, os botões avisam em vez de quebrar.
+   ========================================== */
+(function () {
+    "use strict";
+
+    var OWNER_EMAIL = "silvamichel02@yahoo.com.br";
+
+    function client() {
+        return window.supabaseClient || null;
+    }
+
+    function waitClient() {
+        return new Promise(function (resolve) {
+            var tries = 0;
+            (function check() {
+                if (window.supabaseClient || tries > 50) {
+                    resolve(window.supabaseClient || null);
+                    return;
+                }
+                tries++;
+                setTimeout(check, 100);
+            })();
+        });
+    }
+
+    async function currentUser() {
+        var sb = await waitClient();
+        if (!sb) return null;
+        try {
+            var result = await sb.auth.getSession();
+            return result.data && result.data.session
+                ? result.data.session.user
+                : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function isOwner(user) {
+        return Boolean(
+            user &&
+            user.email &&
+            user.email.toLowerCase() === OWNER_EMAIL
+        );
+    }
+    window.mytosLegalIsOwner = isOwner;
+
+    /* ---------- bloqueados (cache) ---------- */
+    var blockedCache = null;
+    var blockedCacheUser = null;
+
+    window.mytosLegalBlockedIds = async function (force) {
+        var user = await currentUser();
+        if (!user) return new Set();
+        if (!force && blockedCache && blockedCacheUser === user.id) {
+            return blockedCache;
+        }
+        var ids = new Set();
+        try {
+            var result = await client()
+                .from("blocks")
+                .select("blocked_id")
+                .eq("blocker_id", user.id);
+            if (!result.error && result.data) {
+                result.data.forEach(function (row) {
+                    ids.add(row.blocked_id);
+                });
+            }
+        } catch (error) {
+            /* SQL ainda não rodado: segue sem bloqueio */
+        }
+        blockedCache = ids;
+        blockedCacheUser = user.id;
+        return ids;
+    };
+
+    function smallButton(text, title) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "mytos-legal-small-button";
+        button.textContent = text;
+        if (title) button.title = title;
+        return button;
+    }
+
+    function actionRow() {
+        var row = document.createElement("div");
+        row.className = "mytos-legal-actions";
+        return row;
+    }
+
+    /* ---------- denúncia ---------- */
+    var reportTarget = null;
+
+    window.mytosLegalOpenReport = function (target) {
+        reportTarget = target;
+        var modal = document.getElementById("reportModal");
+        var label = document.getElementById("reportTargetLabel");
+        var status = document.getElementById("reportStatus");
+        if (label) {
+            label.textContent =
+                "Denunciar: " + (target.label || target.type);
+        }
+        if (status) status.textContent = "";
+        var details = document.getElementById("reportDetails");
+        if (details) details.value = "";
+        if (modal) modal.style.display = "flex";
+    };
+
+    function closeReport() {
+        var modal = document.getElementById("reportModal");
+        if (modal) modal.style.display = "none";
+        reportTarget = null;
+    }
+
+    async function sendReport() {
+        var status = document.getElementById("reportStatus");
+        var reason = document.getElementById("reportReason");
+        var details = document.getElementById("reportDetails");
+        var sendButton = document.getElementById("reportSendButton");
+        if (!reportTarget) return;
+        var user = await currentUser();
+        if (!user) {
+            if (status) status.textContent = "Entre na sua conta para denunciar.";
+            return;
+        }
+        if (sendButton) sendButton.disabled = true;
+        try {
+            var result = await client()
+                .from("reports")
+                .insert({
+                    reporter_id: user.id,
+                    target_type: reportTarget.type,
+                    target_id: reportTarget.id,
+                    reason: reason ? reason.value : "outro",
+                    details: details ? details.value.trim().slice(0, 1000) : ""
+                });
+            if (result.error) throw result.error;
+            if (status) {
+                status.textContent =
+                    "Denúncia enviada. Obrigado por cuidar da comunidade.";
+            }
+            setTimeout(closeReport, 1400);
+        } catch (error) {
+            console.error("Erro ao denunciar:", error);
+            if (status) {
+                status.textContent =
+                    "Não foi possível enviar a denúncia agora. " +
+                    "Se persistir, escreva para " + OWNER_EMAIL + ".";
+            }
+        } finally {
+            if (sendButton) sendButton.disabled = false;
+        }
+    }
+
+    function reportButton(type, id, label) {
+        var button = smallButton("⚑ Denunciar", "Denunciar " + label);
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            window.mytosLegalOpenReport({
+                type: type,
+                id: id,
+                label: label
+            });
+        });
+        return button;
+    }
+
+    /* ---------- bloqueio ---------- */
+    async function blockUser(userId, name) {
+        var confirmed = confirm(
+            "Bloquear " + (name || "esta pessoa") + "?\n\n" +
+            "Ela some das suas listas e do seu mural, e não " +
+            "consegue te mandar mensagens nem pedidos de amizade. " +
+            "Você pode desbloquear depois no seu perfil."
+        );
+        if (!confirmed) return;
+        var user = await currentUser();
+        if (!user) return;
+        try {
+            var result = await client()
+                .from("blocks")
+                .insert({ blocker_id: user.id, blocked_id: userId });
+            if (result.error && result.error.code !== "23505") {
+                throw result.error;
+            }
+            /* desfaz amizade/pedidos entre os dois */
+            await client()
+                .from("friend_requests")
+                .delete()
+                .or(
+                    "and(sender_id.eq." + user.id +
+                    ",receiver_id.eq." + userId + ")," +
+                    "and(sender_id.eq." + userId +
+                    ",receiver_id.eq." + user.id + ")"
+                );
+            await window.mytosLegalBlockedIds(true);
+            document
+                .querySelectorAll('[data-mytos-author="' + userId + '"]')
+                .forEach(function (el) { el.style.display = "none"; });
+            if (typeof window.loadFriends === "function") window.loadFriends();
+            if (typeof window.loadConfirmedFriends === "function") {
+                window.loadConfirmedFriends();
+            }
+            if (typeof window.loadReceivedRequests === "function") {
+                window.loadReceivedRequests();
+            }
+            alert("Pessoa bloqueada. Para desfazer, vá ao seu perfil.");
+        } catch (error) {
+            console.error("Erro ao bloquear:", error);
+            alert(
+                "Não foi possível bloquear agora. " +
+                "Se persistir, avise o responsável pelo Mytos."
+            );
+        }
+    }
+    window.mytosLegalBlockUser = blockUser;
+
+    function blockButton(userId, name) {
+        var button = smallButton("🚫 Bloquear", "Bloquear " + (name || ""));
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            blockUser(userId, name);
+        });
+        return button;
+    }
+
+    /* ---------- remoção pelo dono ---------- */
+    async function ownerRemove(table, id, element, label) {
+        var confirmed = confirm(
+            "Remover " + label + " como dono do Mytos?\n" +
+            "Isso apaga o conteúdo de verdade."
+        );
+        if (!confirmed) return false;
+        try {
+            var result = await client()
+                .from(table)
+                .delete()
+                .eq("id", id)
+                .select("id");
+            if (result.error) throw result.error;
+            if (!result.data || result.data.length === 0) {
+                alert(
+                    "Nada foi removido. Confira se o SQL do " +
+                    "lançamento já foi rodado no Supabase."
+                );
+                return false;
+            }
+            if (element) element.remove();
+            return true;
+        } catch (error) {
+            console.error("Erro ao remover conteúdo:", error);
+            alert("Não foi possível remover agora.");
+            return false;
+        }
+    }
+
+    async function ownerRemoveCommunity(communityId, element) {
+        var confirmed = confirm(
+            "Remover esta comunidade como dono do Mytos?\n" +
+            "Publicações e participantes dela também somem."
+        );
+        if (!confirmed) return false;
+        try {
+            await client()
+                .from("community_posts")
+                .delete()
+                .eq("community_id", communityId);
+            await client()
+                .from("community_members")
+                .delete()
+                .eq("community_id", communityId);
+            var result = await client()
+                .from("communities")
+                .delete()
+                .eq("id", communityId)
+                .select("id");
+            if (result.error) throw result.error;
+            if (!result.data || result.data.length === 0) {
+                alert(
+                    "Nada foi removido. Confira se o SQL do " +
+                    "lançamento já foi rodado no Supabase."
+                );
+                return false;
+            }
+            if (element) element.remove();
+            var details = document.getElementById("communityDetails");
+            if (details) details.style.display = "none";
+            if (typeof window.loadCommunities === "function") {
+                window.loadCommunities();
+            }
+            return true;
+        } catch (error) {
+            console.error("Erro ao remover comunidade:", error);
+            alert("Não foi possível remover a comunidade agora.");
+            return false;
+        }
+    }
+
+    function ownerRemoveButton(onClick) {
+        var button = smallButton(
+            "🛡️ Remover (dono)",
+            "Remover este conteúdo como dono do Mytos"
+        );
+        button.classList.add("mytos-legal-owner-button");
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            onClick();
+        });
+        return button;
+    }
+
+    /* ---------- ganchos nas listas existentes ---------- */
+
+    window.mytosLegalEnhancePerson = async function (card, profile) {
+        if (!card || !profile) return;
+        card.setAttribute("data-mytos-author", profile.id);
+        var user = await currentUser();
+        if (!user || user.id === profile.id) return;
+        var blocked = await window.mytosLegalBlockedIds();
+        if (blocked.has(profile.id)) {
+            card.style.display = "none";
+            return;
+        }
+        var name = profile.full_name || profile.username || "esta pessoa";
+        var row = actionRow();
+        row.appendChild(reportButton("profile", profile.id, "perfil de " + name));
+        row.appendChild(blockButton(profile.id, name));
+        card.appendChild(row);
+    };
+
+    window.mytosLegalEnhancePost = async function (card, post, meId, myEmail) {
+        if (!card || !post) return;
+        card.setAttribute("data-mytos-author", post.user_id);
+        var user = meId
+            ? { id: meId, email: myEmail }
+            : await currentUser();
+        if (!user) return;
+        var blocked = await window.mytosLegalBlockedIds();
+        if (blocked.has(post.user_id)) {
+            card.style.display = "none";
+            return;
+        }
+        var row = actionRow();
+        if (user.id !== post.user_id) {
+            row.appendChild(reportButton("post", post.id, "esta publicação"));
+            row.appendChild(blockButton(post.user_id, "o autor"));
+        }
+        if (isOwner(user) && user.id !== post.user_id) {
+            row.appendChild(ownerRemoveButton(function () {
+                ownerRemove("posts", post.id, card, "esta publicação");
+            }));
+        }
+        if (row.childElementCount > 0) card.appendChild(row);
+    };
+
+    window.mytosLegalEnhanceComment = async function (item, comment) {
+        if (!item || !comment) return;
+        item.setAttribute("data-mytos-author", comment.user_id);
+        var user = await currentUser();
+        if (!user) return;
+        var blocked = await window.mytosLegalBlockedIds();
+        if (blocked.has(comment.user_id)) {
+            item.style.display = "none";
+            return;
+        }
+        var row = actionRow();
+        if (user.id !== comment.user_id) {
+            row.appendChild(reportButton("comment", comment.id, "este comentário"));
+            row.appendChild(blockButton(comment.user_id, "o autor"));
+        }
+        if (isOwner(user) && user.id !== comment.user_id) {
+            row.appendChild(ownerRemoveButton(function () {
+                ownerRemove("post_comments", comment.id, item, "este comentário");
+            }));
+        }
+        if (row.childElementCount > 0) item.appendChild(row);
+    };
+
+    window.mytosLegalEnhanceCommunityCard = async function (card, community) {
+        if (!card || !community) return;
+        var user = await currentUser();
+        if (!user) return;
+        var row = actionRow();
+        if (community.created_by !== user.id) {
+            row.appendChild(
+                reportButton("community", community.id, "a comunidade " + community.name)
+            );
+        }
+        if (isOwner(user)) {
+            row.appendChild(ownerRemoveButton(function () {
+                ownerRemoveCommunity(community.id, card);
+            }));
+        }
+        if (row.childElementCount > 0) card.appendChild(row);
+    };
+
+    window.mytosLegalEnhanceCommunityDetail = async function (community, user) {
+        var host = document.getElementById("communityLegalActions");
+        if (!host || !community) return;
+        host.replaceChildren();
+        var me = user || (await currentUser());
+        if (!me) return;
+        if (community.created_by !== me.id) {
+            host.appendChild(
+                reportButton("community", community.id, "a comunidade " + community.name)
+            );
+        }
+        if (isOwner(me)) {
+            host.appendChild(ownerRemoveButton(function () {
+                ownerRemoveCommunity(community.id, null);
+            }));
+        }
+    };
+
+    window.mytosLegalEnhanceCommunityPost = async function (card, post) {
+        if (!card || !post) return;
+        card.setAttribute("data-mytos-author", post.user_id);
+        var user = await currentUser();
+        if (!user) return;
+        var blocked = await window.mytosLegalBlockedIds();
+        if (blocked.has(post.user_id)) {
+            card.style.display = "none";
+            return;
+        }
+        var row = actionRow();
+        if (user.id !== post.user_id) {
+            row.appendChild(
+                reportButton("community_post", post.id, "esta publicação da comunidade")
+            );
+            row.appendChild(blockButton(post.user_id, "o autor"));
+        }
+        if (isOwner(user) && user.id !== post.user_id) {
+            row.appendChild(ownerRemoveButton(function () {
+                ownerRemove(
+                    "community_posts", post.id, card,
+                    "esta publicação da comunidade"
+                );
+            }));
+        }
+        if (row.childElementCount > 0) card.appendChild(row);
+    };
+
+    window.mytosLegalEnhancePublicProfile = async function (container, profile) {
+        if (!container || !profile) return;
+        var user = await currentUser();
+        if (!user || user.id === profile.id) return;
+        var name = profile.full_name || profile.username || "esta pessoa";
+        var row = actionRow();
+        row.appendChild(reportButton("profile", profile.id, "perfil de " + name));
+        row.appendChild(blockButton(profile.id, name));
+        container.appendChild(row);
+    };
+
+    /* ---------- lista de bloqueados no perfil ---------- */
+    window.mytosLegalLoadBlocked = async function () {
+        var list = document.getElementById("blockedUsersList");
+        if (!list) return;
+        var user = await currentUser();
+        if (!user) return;
+        try {
+            var result = await client()
+                .from("blocks")
+                .select("blocked_id, created_at")
+                .eq("blocker_id", user.id)
+                .order("created_at", { ascending: false });
+            if (result.error) throw result.error;
+            var rows = result.data || [];
+            if (rows.length === 0) {
+                list.textContent = "Você não bloqueou ninguém.";
+                return;
+            }
+            var ids = rows.map(function (row) { return row.blocked_id; });
+            var profilesResult = await client()
+                .from("profiles")
+                .select("id, username, full_name")
+                .in("id", ids);
+            var names = new Map(
+                (profilesResult.data || []).map(function (profile) {
+                    return [
+                        profile.id,
+                        profile.full_name ||
+                            (profile.username ? "@" + profile.username : "Usuário do Mytos")
+                    ];
+                })
+            );
+            list.replaceChildren();
+            rows.forEach(function (row) {
+                var item = document.createElement("div");
+                item.className = "mytos-legal-blocked-item";
+                var name = document.createElement("span");
+                name.textContent = names.get(row.blocked_id) || "Usuário do Mytos";
+                var button = smallButton("Desbloquear");
+                button.addEventListener("click", async function () {
+                    button.disabled = true;
+                    var del = await client()
+                        .from("blocks")
+                        .delete()
+                        .eq("blocker_id", user.id)
+                        .eq("blocked_id", row.blocked_id);
+                    if (del.error) {
+                        button.disabled = false;
+                        alert("Não foi possível desbloquear agora.");
+                        return;
+                    }
+                    await window.mytosLegalBlockedIds(true);
+                    window.mytosLegalLoadBlocked();
+                });
+                item.append(name, button);
+                list.appendChild(item);
+            });
+        } catch (error) {
+            list.textContent =
+                "Bloqueios ainda não ativados neste servidor.";
+        }
+    };
+
+    /* ---------- excluir conta (LGPD) ---------- */
+    function openDeleteAccount() {
+        var modal = document.getElementById("deleteAccountModal");
+        var input = document.getElementById("deleteAccountConfirmInput");
+        var status = document.getElementById("deleteAccountStatus");
+        if (input) input.value = "";
+        if (status) status.textContent = "";
+        if (modal) modal.style.display = "flex";
+        if (input) setTimeout(function () { input.focus(); }, 80);
+    }
+
+    function closeDeleteAccount() {
+        var modal = document.getElementById("deleteAccountModal");
+        if (modal) modal.style.display = "none";
+    }
+
+    async function confirmDeleteAccount() {
+        var input = document.getElementById("deleteAccountConfirmInput");
+        var status = document.getElementById("deleteAccountStatus");
+        var button = document.getElementById("deleteAccountConfirmButton");
+        if (!input || input.value.trim() !== "EXCLUIR") {
+            if (status) {
+                status.textContent =
+                    "Para confirmar, digite EXCLUIR em letras maiúsculas.";
+            }
+            return;
+        }
+        var user = await currentUser();
+        if (!user) {
+            if (status) status.textContent = "Sua sessão expirou. Entre novamente.";
+            return;
+        }
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Excluindo sua conta...";
+        }
+        try {
+            /* melhor esforço: apaga fotos da pasta do usuário */
+            try {
+                var files = await client()
+                    .storage
+                    .from("Avatar")
+                    .list(user.id);
+                if (files.data && files.data.length > 0) {
+                    await client()
+                        .storage
+                        .from("Avatar")
+                        .remove(
+                            files.data.map(function (file) {
+                                return user.id + "/" + file.name;
+                            })
+                        );
+                }
+            } catch (storageError) {
+                console.warn("Fotos não apagadas do armazenamento:", storageError);
+            }
+            var result = await client().rpc("delete_my_account");
+            if (result.error) throw result.error;
+            try { await client().auth.signOut(); } catch (e) { /* já excluída */ }
+            alert(
+                "Sua conta e seus dados foram excluídos do Mytos. " +
+                "Obrigado por ter feito parte da comunidade."
+            );
+            window.location.reload();
+        } catch (error) {
+            console.error("Erro ao excluir conta:", error);
+            if (status) {
+                status.textContent =
+                    "Não foi possível excluir agora. Tente de novo ou " +
+                    "peça a exclusão pelo e-mail " + OWNER_EMAIL + ".";
+            }
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Excluir minha conta para sempre";
+            }
+        }
+    }
+
+    /* ---------- moderação do dono ---------- */
+    var REPORT_LABELS = {
+        post: "Publicação do mural",
+        comment: "Comentário",
+        community_post: "Publicação de comunidade",
+        profile: "Perfil",
+        community: "Comunidade"
+    };
+    var REASON_LABELS = {
+        spam: "Spam",
+        ofensa: "Ofensa / assédio",
+        conteudo_improprio: "Conteúdo impróprio",
+        outro: "Outro"
+    };
+
+    window.mytosLegalLoadReports = async function () {
+        var list = document.getElementById("moderationReportsList");
+        if (!list) return;
+        var user = await currentUser();
+        if (!isOwner(user)) {
+            list.textContent = "Área restrita ao dono do Mytos.";
+            return;
+        }
+        list.textContent = "Carregando denúncias...";
+        try {
+            var result = await client()
+                .from("reports")
+                .select("id, reporter_id, target_type, target_id, reason, details, status, created_at")
+                .eq("status", "aberta")
+                .order("created_at", { ascending: false })
+                .limit(100);
+            if (result.error) throw result.error;
+            var reports = result.data || [];
+            if (reports.length === 0) {
+                list.textContent = "Nenhuma denúncia aberta. 🎉";
+                return;
+            }
+            list.replaceChildren();
+            reports.forEach(function (report) {
+                var card = document.createElement("article");
+                card.className = "mytos-legal-report-card";
+                var title = document.createElement("strong");
+                title.textContent =
+                    (REPORT_LABELS[report.target_type] || report.target_type) +
+                    " — " +
+                    (REASON_LABELS[report.reason] || report.reason);
+                var meta = document.createElement("p");
+                meta.textContent =
+                    new Date(report.created_at).toLocaleString("pt-BR") +
+                    " • denunciado por " +
+                    String(report.reporter_id).slice(0, 8) + "…";
+                card.append(title, meta);
+                if (report.details) {
+                    var details = document.createElement("p");
+                    details.textContent = "“" + report.details + "”";
+                    card.appendChild(details);
+                }
+                var row = actionRow();
+                if (report.target_type !== "profile") {
+                    row.appendChild(ownerRemoveButton(async function () {
+                        var removed = false;
+                        if (report.target_type === "post") {
+                            removed = await ownerRemove(
+                                "posts", report.target_id, null, "a publicação denunciada"
+                            );
+                        } else if (report.target_type === "comment") {
+                            removed = await ownerRemove(
+                                "post_comments", report.target_id, null, "o comentário denunciado"
+                            );
+                        } else if (report.target_type === "community_post") {
+                            removed = await ownerRemove(
+                                "community_posts", report.target_id, null,
+                                "a publicação denunciada"
+                            );
+                        } else if (report.target_type === "community") {
+                            removed = await ownerRemoveCommunity(report.target_id, null);
+                        }
+                        if (removed) {
+                            await resolveReport(report.id, card);
+                        }
+                    }));
+                } else {
+                    var note = document.createElement("p");
+                    note.textContent =
+                        "Perfil denunciado: abra o perfil da pessoa para " +
+                        "avaliar; se for o caso, remova o conteúdo dela " +
+                        "e marque como resolvida.";
+                    card.appendChild(note);
+                }
+                var resolveButton = smallButton("✓ Marcar resolvida");
+                resolveButton.addEventListener("click", function () {
+                    resolveReport(report.id, card);
+                });
+                row.appendChild(resolveButton);
+                card.appendChild(row);
+                list.appendChild(card);
+            });
+        } catch (error) {
+            console.error("Erro ao carregar denúncias:", error);
+            list.textContent =
+                "Não foi possível carregar as denúncias. " +
+                "Confira se o SQL do lançamento já foi rodado.";
+        }
+    };
+
+    async function resolveReport(reportId, card) {
+        try {
+            var result = await client()
+                .from("reports")
+                .update({
+                    status: "resolvida",
+                    resolved_at: new Date().toISOString()
+                })
+                .eq("id", reportId)
+                .select("id");
+            if (result.error) throw result.error;
+            if (card) card.remove();
+            var list = document.getElementById("moderationReportsList");
+            if (list && list.childElementCount === 0) {
+                list.textContent = "Nenhuma denúncia aberta. 🎉";
+            }
+        } catch (error) {
+            console.error("Erro ao resolver denúncia:", error);
+            alert("Não foi possível marcar como resolvida agora.");
+        }
+    }
+
+    function openModeration() {
+        var panel = document.getElementById("navFeaturePanel");
+        var area = document.getElementById("moderationArea");
+        if (!panel || !area) return;
+        ["friendsArea", "communitiesArea", "mytosIAArea",
+         "notificationsArea", "messagesArea", "publicProfileView"]
+            .forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.style.display = "none";
+            });
+        var mainGrid = document.querySelector("main.app-grid");
+        if (mainGrid) mainGrid.style.display = "none";
+        var title = document.getElementById("navFeatureTitle");
+        var description = document.getElementById("navFeatureDescription");
+        if (title) {
+            title.style.display = "";
+            title.textContent = "🛡️ Moderação";
+        }
+        if (description) {
+            description.style.display = "";
+            description.textContent =
+                "Denúncias abertas da comunidade. Remova o conteúdo " +
+                "que quebrar as regras e marque como resolvida.";
+        }
+        panel.style.display = "block";
+        area.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.mytosLegalLoadReports();
+    }
+
+    /* ---------- inicialização ---------- */
+    document.addEventListener("DOMContentLoaded", async function () {
+        var reportSend = document.getElementById("reportSendButton");
+        if (reportSend) reportSend.addEventListener("click", sendReport);
+        var reportCancel = document.getElementById("reportCancelButton");
+        if (reportCancel) reportCancel.addEventListener("click", closeReport);
+        var reportModal = document.getElementById("reportModal");
+        if (reportModal) {
+            reportModal.addEventListener("click", function (event) {
+                if (event.target === reportModal) closeReport();
+            });
+        }
+
+        var deleteButton = document.getElementById("deleteAccountButton");
+        if (deleteButton) deleteButton.addEventListener("click", openDeleteAccount);
+        var deleteCancel = document.getElementById("deleteAccountCancelButton");
+        if (deleteCancel) deleteCancel.addEventListener("click", closeDeleteAccount);
+        var deleteConfirm = document.getElementById("deleteAccountConfirmButton");
+        if (deleteConfirm) {
+            deleteConfirm.addEventListener("click", confirmDeleteAccount);
+        }
+
+        function wireLegalLink(id, which) {
+            var link = document.getElementById(id);
+            if (!link) return;
+            link.addEventListener("click", function (event) {
+                event.preventDefault();
+                var terms = document.getElementById("termsText");
+                var privacy = document.getElementById("privacyText");
+                var modal = document.getElementById("legalModal");
+                if (terms) terms.style.display = which === "terms" ? "block" : "none";
+                if (privacy) privacy.style.display = which === "privacy" ? "block" : "none";
+                if (modal) modal.style.display = "flex";
+            });
+        }
+        wireLegalLink("signupTermsLink", "terms");
+        wireLegalLink("signupPrivacyLink", "privacy");
+        wireLegalLink("profileTermsLink", "terms");
+        wireLegalLink("profilePrivacyLink", "privacy");
+
+        var moderationButton = document.getElementById("ownerModerationButton");
+        if (moderationButton) {
+            moderationButton.addEventListener("click", openModeration);
+        }
+
+        var profileNav = document.getElementById("navProfile");
+        if (profileNav) {
+            profileNav.addEventListener("click", function () {
+                window.mytosLegalLoadBlocked();
+            });
+        }
+
+        /* mostra a moderação só para o dono; carrega bloqueados */
+        var sb = await waitClient();
+        async function refreshOwnerUi() {
+            var user = await currentUser();
+            if (moderationButton) {
+                moderationButton.style.display = isOwner(user) ? "" : "none";
+            }
+            if (user) {
+                blockedCache = null;
+                window.mytosLegalBlockedIds(true);
+                window.mytosLegalLoadBlocked();
+            }
+        }
+        if (sb && sb.auth && sb.auth.onAuthStateChange) {
+            sb.auth.onAuthStateChange(function () {
+                setTimeout(refreshOwnerUi, 50);
+            });
+        }
+        refreshOwnerUi();
+    });
+})();
+
 </script>
 
 </body>
