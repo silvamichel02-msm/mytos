@@ -1,35 +1,85 @@
-# Painel do dono — Mytos
+# Mytos — Medalha de Fundador + boas-vindas da MYTOS IA — 28/12/2026
 
-Página só sua para acompanhar a rede: total de usuários, cadastros de hoje e
-dos últimos 7 dias, publicações, comentários, comunidades, mensagens,
-denúncias abertas, usuários recentes (com busca), comunidades com número de
-membros e as denúncias para resolver/remover sem sair do painel.
+Pacote de lançamento para divulgar nas férias, para amigos e grupos
+de Veranópolis. Mensagens prontas em `divulgacao-veranopolis.md`.
 
-## Como colocar no ar (3 passos)
+## O que tem neste pacote
 
-1. **Rode o SQL** `sql-painel-mytos.txt` no Supabase do projeto **Mytos**
-   (SQL Editor → apague o que estiver lá → cole tudo → Run).
-   Pode rodar de novo sem medo. É ele que libera só o seu e-mail a enxergar
-   os totais da rede.
-2. **Suba o `admin.html`** no GitHub, ao lado do `index.html` — atenção com
-   carinho: no repositório **do Mytos**, não no do Estude com a Bella
-   (hoje os dois se trocaram uma vez e o site do app mostrou o Mytos;
-   corrigiu rápido, mas vale conferir o nome do repositório antes do upload).
-3. Abra **meumytos.com.br/admin.html** e entre com o seu e-mail e a sua
-   senha **do Mytos**.
+- `index.html` — site novo, com tudo abaixo, sem tirar nada do que já
+  funcionava (capa, mural, amigos, comunidades com capa, mensagens,
+  sino com contador, MYTOS IA arrastável, emojis, denúncia, bloqueio,
+  moderação do dono, excluir conta, Termos/Privacidade).
+- `sql-medalha-fundador.txt` — SQL separado, para colar no Supabase
+  sem a conversa junto.
+- `divulgacao-veranopolis.md` — mensagens prontas para colar.
+- Este LEIA-ME.
 
-## Segurança, em linguagem simples
+## O que foi feito
 
-- Qualquer pessoa pode abrir o endereço do painel, mas sem o seu login ela
-  não vê nada: a trava é a regra no banco de dados (RLS), que só libera o
-  e-mail `silvamichel02@yahoo.com.br`. Esconder o endereço não é a segurança.
-- O painel só **lê** os números e as listas. As únicas ações de escrita são
-  as da moderação que você já tinha dentro do site: marcar denúncia como
-  resolvida e remover conteúdo denunciado (com confirmação antes).
-- O total de mensagens é só o número — o painel não mostra o conteúdo das
-  conversas de ninguém.
+### 1. Medalha 🎖️ de Fundador para os 100 primeiros
+- Quem já se cadastrou ganha a medalha na **ordem de chegada**
+  (data de criação do perfil): Fundador nº 1, nº 2, e assim por diante.
+- Cadastro novo recebe o próximo número **automaticamente, no banco**,
+  até completar 100. O 101º entra normal, sem medalha.
+- O selo **🎖️ Fundador nº X** aparece no perfil da pessoa, no perfil
+  público dela, nas publicações e comentários dela e em
+  Encontrar pessoas / Meus amigos.
+- **Não dá para manipular:** o número nasce no banco (contador +
+  trava). O usuário não consegue se dar a medalha, mudar o número
+  nem tomar o número de outro, nem mexendo direto na tabela.
+  Número entregue não volta, nem se a conta for excluída — são os
+  100 primeiros de verdade.
 
-## Se algo vier zerado ou faltando
+### 2. Boas-vindas da MYTOS IA na primeira entrada
+- Na primeira vez que a pessoa entra depois de se cadastrar, abre uma
+  janela acolhedora com o personagem da MYTOS IA, apresentando a rede
+  e as comunidades, com botão **🌐 Explorar comunidades** e botão
+  para fechar.
+- Se ela for uma das 100 primeiras, a janela anuncia a medalha:
+  "🎖️ Você é um dos 100 primeiros! Ganhou a medalha de Fundador
+  nº X, que fica no seu perfil para sempre."
+- **Não repete:** fica marcado no perfil (`welcome_seen_at`) e também
+  no navegador. Quem já tinha conta vê uma única vez na próxima
+  entrada — é o anúncio da medalha para quem já estava dentro.
+- É texto fixo: **não chama a IA de verdade nem gasta cota** do Gemini.
 
-Confira se o SQL foi rodado no Supabase **do Mytos** (não no do app de
-estudos). Sem ele, o painel mostra só o que um usuário comum enxerga.
+Se subir o site antes do SQL, nada quebra: não aparece selo e as
+boas-vindas aparecem uma vez por navegador, sem anunciar medalha.
+Por isso a ordem abaixo é SQL primeiro.
+
+## Ordem de subida
+
+1. **SQL primeiro:** Supabase do **Mytos** → SQL Editor → apague tudo
+   que estiver lá → cole o `sql-medalha-fundador.txt` inteiro →
+   **Run**. Tem que aparecer **Success**. Pode rodar de novo sem medo.
+2. **Depois o site:** suba o `index.html` no repositório do **Mytos**
+   (não é o do Estude com a Bella), substituindo o atual. Os ícones
+   e o `mytos-ia.png` já estão no servidor.
+3. Espere um minutinho, recarregue o meumytos.com.br e teste (abaixo).
+4. Só então divulgue, com as mensagens de `divulgacao-veranopolis.md`.
+
+## Como testar
+
+1. **Sua conta:** entre no Mytos. As boas-vindas da MYTOS IA abrem uma
+   vez, anunciando sua medalha. Feche, saia e entre de novo: não pode
+   abrir outra vez. No seu Perfil, o selo 🎖️ Fundador aparece embaixo
+   do seu @.
+2. **Conta nova de teste:** crie uma conta nova (outro e-mail), confirme
+   se pedir, e entre. As boas-vindas abrem com o número de Fundador
+   seguinte. Toque em **🌐 Explorar comunidades**: tem que ir para as
+   comunidades. Saia e entre de novo: não repete.
+3. **Selo nos outros lugares:** com a conta de teste, publique algo no
+   mural e confira o selo na publicação; na sua conta, abra
+   Encontrar pessoas e o perfil da conta de teste e confira o selo lá.
+4. **Conferir a lista (opcional):** no SQL Editor do Mytos, rode a
+   consulta que está comentada no fim do `sql-medalha-fundador.txt`
+   para ver quem já é Fundador e com qual número.
+
+## Aviso honesto
+
+O código foi validado aqui (sintaxe, IDs sem duplicar e teste simulado
+do fluxo: novo usuário vê boas-vindas uma vez, fundador vê o selo,
+101º não ganha medalha), mas **não foi testado ao vivo** no seu
+Supabase nem no site publicado — o SQL não foi rodado por mim e nada
+foi publicado. Se algo não aparecer, me mande print que a gente
+corrige na hora, como nas outras vezes.

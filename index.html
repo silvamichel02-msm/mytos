@@ -1749,7 +1749,62 @@ body.mytos-ia-open { overflow: hidden; }
             margin-top: 2px;
             flex: 0 0 auto;
         }
-</style>
+
+        /* ===== MEDALHA FUNDADOR + BOAS-VINDAS MYTOS IA ===== */
+        .founder-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255,193,7,.28), rgba(255,152,0,.18));
+            border: 1px solid rgba(255,193,7,.65);
+            color: #ffe082;
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+        .founder-badge-profile { font-size: 14px; padding: 5px 14px; }
+        #profileFounderBadge { text-align: center; min-height: 0; }
+        #profileFounderBadge:empty { display: none; }
+        .welcome-modal {
+            position: fixed; inset: 0; z-index: 1200;
+            display: none; align-items: center; justify-content: center;
+            padding: 18px; background: rgba(3,20,22,.72);
+        }
+        .welcome-modal.open { display: flex; }
+        .welcome-dialog {
+            position: relative; width: 100%; max-width: 420px;
+            max-height: 92vh; overflow-y: auto; text-align: center;
+            background: linear-gradient(160deg, #0d3438, #071b1f);
+            border: 1px solid rgba(143,245,239,.35);
+            border-radius: 24px; padding: 28px 24px 24px;
+            box-shadow: 0 18px 50px rgba(0,0,0,.5); color: #fff;
+        }
+        .welcome-dialog img.welcome-ia {
+            width: 110px; height: 110px; object-fit: cover;
+            border-radius: 50%; border: 3px solid #19c2b8;
+            box-shadow: 0 0 0 6px rgba(25,194,184,.18);
+        }
+        .welcome-dialog h2 { margin: 14px 0 6px; font-size: 24px; }
+        .welcome-dialog p { color: #d7f2f0; line-height: 1.55; margin: 8px 0; }
+        .welcome-medal {
+            display: none; margin: 14px 0 4px; padding: 12px;
+            border-radius: 16px; background: rgba(255,193,7,.14);
+            border: 1px solid rgba(255,193,7,.55); color: #ffe082;
+            font-weight: 700; line-height: 1.5;
+        }
+        .welcome-actions { display: grid; gap: 10px; margin-top: 18px; }
+        .welcome-close-x {
+            position: absolute; top: 10px; right: 12px; width: auto;
+            margin: 0; padding: 6px 10px; border: none; border-radius: 999px;
+            background: rgba(255,255,255,.1); color: #fff; font-size: 16px;
+            cursor: pointer;
+        }
+
+    </style>
     
 
 </head>
@@ -2653,6 +2708,8 @@ body.mytos-ia-open { overflow: hidden; }
                 @usuario
             </div>
 
+
+            <div id="profileFounderBadge" aria-live="polite"></div>
 
             <div
                 id="profileBio"
@@ -10245,6 +10302,367 @@ try {
     });
 })();
 
+</script>
+
+
+<!-- BOAS-VINDAS DA MYTOS IA (primeira entrada; texto fixo, sem gastar cota da IA) -->
+<div id="welcomeModal" class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-hidden="true">
+    <div class="welcome-dialog">
+        <button id="welcomeCloseX" type="button" class="welcome-close-x" aria-label="Fechar boas-vindas">✖</button>
+        <img class="welcome-ia" src="mytos-ia.png" alt="Personagem da MYTOS IA">
+        <h2 id="welcomeTitle">Bem-vindo ao Mytos! 💙</h2>
+        <p id="welcomeIntro">Oi! Eu sou a <strong>MYTOS IA</strong>, sua companheira aqui dentro.</p>
+        <p>O Mytos é a sua comunidade, sem ruído: publique no mural,
+           faça amigos, converse e participe de comunidades que fazem
+           sentido para você — começando por Veranópolis e região.</p>
+        <p>Quando quiser conversar comigo, é só tocar no meu ícone
+           flutuante. Ele pode ser arrastado para onde você preferir.</p>
+        <div id="welcomeMedal" class="welcome-medal"></div>
+        <div class="welcome-actions">
+            <button id="welcomeExploreButton" type="button">🌐 Explorar comunidades</button>
+            <button id="welcomeCloseButton" type="button" class="secondary-button">Começar a usar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ============================================================
+   MEDALHA DE FUNDADOR (100 primeiros) + BOAS-VINDAS DA MYTOS IA
+   - O número de Fundador é calculado e travado NO BANCO
+     (sql-medalha-fundador.txt): o usuário não consegue se dar
+     a medalha nem mudar o número.
+   - Se o SQL ainda não rodou, nada quebra: sem selo e as
+     boas-vindas aparecem uma vez por navegador (localStorage).
+   - Boas-vindas são texto fixo: não chamam a Edge Function
+     nem gastam cota do Gemini.
+   ============================================================ */
+(function () {
+    "use strict";
+
+    var founderMapPromise = null;
+    var founderMapAt = 0;
+    var welcomeCheckedFor = null;
+
+    function client() {
+        return window.supabaseClient || null;
+    }
+
+    function waitClient() {
+        return new Promise(function (resolve) {
+            var tries = 0;
+            (function check() {
+                if (window.supabaseClient || tries > 80) {
+                    resolve(window.supabaseClient || null);
+                    return;
+                }
+                tries++;
+                setTimeout(check, 125);
+            })();
+        });
+    }
+
+    /* Mapa id -> número de Fundador (só os 100; consulta leve).
+       Erro (ex.: SQL ainda não rodado) = mapa vazio, sem quebrar. */
+    window.mytosFounderMap = function (force) {
+        var now = Date.now();
+        if (!force && founderMapPromise && now - founderMapAt < 60000) {
+            return founderMapPromise;
+        }
+        founderMapAt = now;
+        founderMapPromise = (async function () {
+            var map = new Map();
+            try {
+                var sb = await waitClient();
+                if (!sb) return map;
+                var result = await sb
+                    .from("profiles")
+                    .select("id, founder_number")
+                    .not("founder_number", "is", null)
+                    .order("founder_number", { ascending: true })
+                    .limit(100);
+                if (result.error) return map;
+                (result.data || []).forEach(function (row) {
+                    if (row && row.id && row.founder_number) {
+                        map.set(row.id, row.founder_number);
+                    }
+                });
+            } catch (e) { /* sem selo, sem quebrar a tela */ }
+            return map;
+        })();
+        return founderMapPromise;
+    };
+
+    window.mytosFounderBadgeElement = function (number, big) {
+        var badge = document.createElement("span");
+        badge.className = "founder-badge" + (big ? " founder-badge-profile" : "");
+        badge.dataset.founderBadge = "1";
+        badge.title = "Um dos 100 primeiros a se cadastrar no Mytos";
+        badge.textContent = "🎖️ Fundador nº " + number;
+        return badge;
+    };
+
+    async function addBadge(container, userId, insertBeforeEl) {
+        if (!container || !userId) return;
+        if (container.querySelector("[data-founder-badge]")) return;
+        var map = await window.mytosFounderMap();
+        var number = map.get(userId);
+        if (!number) return;
+        if (container.querySelector("[data-founder-badge]")) return;
+        var badge = window.mytosFounderBadgeElement(number, false);
+        if (insertBeforeEl && insertBeforeEl.parentNode === container) {
+            container.insertBefore(badge, insertBeforeEl);
+        } else {
+            container.appendChild(badge);
+        }
+    }
+    window.mytosFounderAddBadge = addBadge;
+
+    /* Envolve os ganchos que o pacote legal já expõe, sem tirar
+       denúncia/bloqueio/moderação: só acrescenta o selo. */
+    function wrapEnhancer(name, decorate) {
+        var original = window[name];
+        if (typeof original !== "function" || original.__founderWrapped) return;
+        var wrapped = async function () {
+            var result = await original.apply(this, arguments);
+            try { await decorate.apply(null, arguments); } catch (e) {}
+            return result;
+        };
+        wrapped.__founderWrapped = true;
+        window[name] = wrapped;
+    }
+
+    function installBadgeHooks() {
+        /* Encontrar pessoas / Meus amigos */
+        wrapEnhancer("mytosLegalEnhancePerson", function (card, profile) {
+            if (!card || !profile) return;
+            var details = card.children && card.children[1]
+                ? card.children[1] : card;
+            return addBadge(details, profile.id);
+        });
+        /* Publicações do mural e do perfil público */
+        wrapEnhancer("mytosLegalEnhancePost", function (card, post) {
+            if (!card || !post) return;
+            var head = card.querySelector(".post-head-text") || card;
+            return addBadge(head, post.user_id);
+        });
+        /* Comentários */
+        wrapEnhancer("mytosLegalEnhanceComment", function (item, comment) {
+            if (!item || !comment) return;
+            return addBadge(item, comment.user_id);
+        });
+        /* Publicações de comunidade */
+        wrapEnhancer("mytosLegalEnhanceCommunityPost", function (card, post) {
+            if (!card || !post) return;
+            var head = card.querySelector(".post-head-text") || card;
+            return addBadge(head, post.user_id);
+        });
+        /* Perfil público de outra pessoa */
+        wrapEnhancer("mytosLegalEnhancePublicProfile", function (container, profile) {
+            if (!container || !profile) return;
+            var wrap = document.createElement("div");
+            wrap.style.textAlign = "center";
+            var bio = container.children && container.children[3]
+                ? container.children[3] : null;
+            if (bio) container.insertBefore(wrap, bio);
+            else container.appendChild(wrap);
+            return addBadge(wrap, profile.id);
+        });
+    }
+
+    function renderOwnBadge(number) {
+        var holder = document.getElementById("profileFounderBadge");
+        if (!holder) return;
+        holder.replaceChildren();
+        if (number) {
+            holder.appendChild(window.mytosFounderBadgeElement(number, true));
+        }
+    }
+    window.mytosFounderRenderOwnBadge = renderOwnBadge;
+
+    /* ---------------- BOAS-VINDAS (uma única vez) ---------------- */
+
+    function seenKey(userId) { return "mytos_welcome_seen_" + userId; }
+
+    function markSeenLocal(userId) {
+        try { localStorage.setItem(seenKey(userId), "1"); } catch (e) {}
+    }
+    function seenLocal(userId) {
+        try { return localStorage.getItem(seenKey(userId)) === "1"; }
+        catch (e) { return false; }
+    }
+
+    function closeWelcome() {
+        var modal = document.getElementById("welcomeModal");
+        if (modal) {
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+        }
+    }
+    window.mytosWelcomeClose = closeWelcome;
+
+    function openWelcome(profile, founderNumber) {
+        var modal = document.getElementById("welcomeModal");
+        if (!modal) return;
+        var firstName = "";
+        if (profile) {
+            var full = (profile.full_name || "").trim();
+            firstName = full ? full.split(/\s+/)[0]
+                : (profile.username || "").trim();
+        }
+        var title = document.getElementById("welcomeTitle");
+        if (title) {
+            title.textContent = firstName
+                ? "Bem-vindo ao Mytos, " + firstName + "! 💙"
+                : "Bem-vindo ao Mytos! 💙";
+        }
+        var medal = document.getElementById("welcomeMedal");
+        if (medal) {
+            if (founderNumber) {
+                medal.style.display = "block";
+                medal.textContent =
+                    "🎖️ Você é um dos 100 primeiros! Ganhou a medalha " +
+                    "de Fundador nº " + founderNumber +
+                    ", que fica no seu perfil para sempre. Obrigado por " +
+                    "chegar no começo e ajudar a construir o Mytos.";
+            } else {
+                medal.style.display = "none";
+                medal.textContent = "";
+            }
+        }
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+    }
+    window.mytosWelcomeOpen = openWelcome;
+
+    async function waitAppVisible() {
+        for (var i = 0; i < 60; i++) {
+            var app = document.getElementById("app");
+            if (app && app.style.display !== "none" &&
+                getComputedStyle(app).display !== "none") {
+                return true;
+            }
+            await new Promise(function (r) { setTimeout(r, 200); });
+        }
+        return false;
+    }
+
+    /* Decide se mostra as boas-vindas. Exportado para teste. */
+    window.mytosWelcomeShouldShow = function (profile, localSeen) {
+        if (localSeen) return false;
+        if (!profile) return true; /* SQL ainda não rodado: vale o navegador */
+        return !profile.welcome_seen_at;
+    };
+
+    async function checkWelcome(user) {
+        if (!user || welcomeCheckedFor === user.id) return;
+        if (window.__mytosRecovery) return;
+        welcomeCheckedFor = user.id;
+
+        var sb = await waitClient();
+        if (!sb) { welcomeCheckedFor = null; return; }
+
+        var profile = null;
+        var founderNumber = null;
+        var sqlReady = true;
+        try {
+            var result = await sb
+                .from("profiles")
+                .select("id, username, full_name, founder_number, welcome_seen_at")
+                .eq("id", user.id)
+                .maybeSingle();
+            if (result.error) {
+                sqlReady = false;
+            } else {
+                profile = result.data;
+                if (profile) founderNumber = profile.founder_number || null;
+            }
+        } catch (e) {
+            sqlReady = false;
+        }
+
+        /* Perfil ainda não existe (criado logo em seguida pelo app):
+           tenta de novo na próxima entrada, sem travar nada. */
+        if (sqlReady && !profile) { welcomeCheckedFor = null; return; }
+
+        renderOwnBadge(founderNumber);
+
+        var localSeen = seenLocal(user.id);
+        var shouldShow = window.mytosWelcomeShouldShow(
+            sqlReady ? profile : null, localSeen
+        );
+        if (!shouldShow) return;
+
+        if (!(await waitAppVisible())) return;
+        if (window.__mytosRecovery) return;
+
+        /* Marca como visto ANTES de abrir: não repete nem se a
+           pessoa fechar a aba com a janela aberta. */
+        markSeenLocal(user.id);
+        if (sqlReady) {
+            try {
+                await sb.from("profiles")
+                    .update({ welcome_seen_at: new Date().toISOString() })
+                    .eq("id", user.id);
+            } catch (e) { /* localStorage já segurou neste navegador */ }
+        }
+        openWelcome(profile, founderNumber);
+    }
+    window.mytosWelcomeCheck = checkWelcome;
+
+    document.addEventListener("DOMContentLoaded", async function () {
+        installBadgeHooks();
+
+        var closeBtn = document.getElementById("welcomeCloseButton");
+        if (closeBtn) closeBtn.addEventListener("click", closeWelcome);
+        var closeX = document.getElementById("welcomeCloseX");
+        if (closeX) closeX.addEventListener("click", closeWelcome);
+        var modal = document.getElementById("welcomeModal");
+        if (modal) {
+            modal.addEventListener("click", function (event) {
+                if (event.target === modal) closeWelcome();
+            });
+        }
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeWelcome();
+        });
+        var explore = document.getElementById("welcomeExploreButton");
+        if (explore) {
+            explore.addEventListener("click", function () {
+                closeWelcome();
+                var nav = document.getElementById("navCommunities");
+                if (nav) nav.click();
+            });
+        }
+
+        var sb = await waitClient();
+        if (!sb || !sb.auth) return;
+        installBadgeHooks();
+
+        try {
+            var session = await sb.auth.getSession();
+            var user = session && session.data && session.data.session
+                ? session.data.session.user : null;
+            if (user) checkWelcome(user);
+        } catch (e) {}
+
+        if (sb.auth.onAuthStateChange) {
+            sb.auth.onAuthStateChange(function (event, session) {
+                if (event === "SIGNED_OUT") {
+                    welcomeCheckedFor = null;
+                    founderMapPromise = null;
+                    renderOwnBadge(null);
+                    closeWelcome();
+                    return;
+                }
+                var user = session ? session.user : null;
+                if (user) {
+                    founderMapPromise = null;
+                    setTimeout(function () { checkWelcome(user); }, 300);
+                }
+            });
+        }
+    });
+})();
 </script>
 
 </body>
