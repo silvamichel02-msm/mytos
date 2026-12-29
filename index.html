@@ -1262,7 +1262,15 @@ body.mytos-ia-open { overflow: hidden; }
     font-size: 19px;
     overflow: hidden;
 }
-.post-head-text { min-width: 0; }
+.post-head-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+.post-head-text .post-author,
+.post-head-text .post-meta { max-width: 100%; }
 .post-head .post-author { margin-bottom: 1px; }
 .post-meta {
     color: #8fb8b4;
@@ -1654,8 +1662,13 @@ body.mytos-ia-open { overflow: hidden; }
             flex-wrap: wrap;
             gap: 8px;
             margin-top: 10px;
+            flex: 1 1 100%;
+            min-width: 0;
+            box-sizing: border-box;
         }
         .mytos-legal-small-button {
+            width: auto;
+            margin-top: 0;
             padding: 6px 10px;
             font-size: 0.82rem;
             border-radius: 999px;
@@ -1764,7 +1777,35 @@ body.mytos-ia-open { overflow: hidden; }
             font-size: 12.5px;
             font-weight: 700;
             line-height: 1.35;
-            white-space: nowrap;
+            white-space: normal;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow-wrap: anywhere;
+        }
+        /* Cartão de pessoa (Encontrar pessoas / Meus amigos):
+           nome, @, selo de amizade e medalha empilhados,
+           sem sobreposição em tela estreita. */
+        .person-card { flex-wrap: wrap; }
+        .person-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            flex: 1 1 150px;
+            min-width: 0;
+        }
+        .person-name, .person-username {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .person-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            max-width: 100%;
+            margin-top: 2px;
         }
         .founder-badge-profile { font-size: 14px; padding: 5px 14px; }
         #profileFounderBadge { text-align: center; min-height: 0; }
@@ -3853,6 +3894,7 @@ const visibleProfiles = profiles || [];
 
         visibleProfiles.forEach(function (profile) {
             const card = document.createElement("div");
+            card.className = "person-card";
 
             card.style.display = "flex";
             card.style.alignItems = "center";
@@ -3901,31 +3943,31 @@ const visibleProfiles = profiles || [];
             }
 
             const details = document.createElement("div");
+            details.className = "person-details";
 
             const fullName = document.createElement("div");
+            fullName.className = "person-name";
             fullName.textContent = name;
             fullName.style.fontWeight = "bold";
 
             const username = document.createElement("div");
+            username.className = "person-username";
             username.textContent = profile.username
                 ? "@" + profile.username
                 : "";
 
             username.style.color = "#a9d8d8";
-            username.style.marginTop = "4px";
 
             details.appendChild(fullName);
             details.appendChild(username);
-            details.style.flex = "1";
-            details.style.minWidth = "0";
 
             card.appendChild(avatar);
             card.appendChild(details);
+            /* Selo/botão de amizade dentro da coluna de detalhes:
+               nome, @, selo e (depois) medalha empilhados. */
             const actionArea = document.createElement("div");
-            actionArea.style.cssText =
-                "margin-left:auto;display:flex;gap:8px;" +
-                "align-items:center;flex-shrink:0;";
-            card.appendChild(actionArea);
+            actionArea.className = "person-actions";
+            details.appendChild(actionArea);
 
             function makeActionButton(text, background, color, border) {
                 const button = document.createElement("button");
@@ -3935,7 +3977,9 @@ const visibleProfiles = profiles || [];
                     "width:auto;margin:0;padding:8px 12px;" +
                     "border-radius:8px;border:" + (border || "none") + ";" +
                     "background:" + background + ";color:" + color + ";" +
-                    "font-size:14px;white-space:nowrap;";
+                    "font-size:14px;white-space:normal;" +
+                    "max-width:100%;box-sizing:border-box;" +
+                    "text-align:center;";
                 return button;
             }
 
@@ -4457,6 +4501,7 @@ window.loadConfirmedFriends = async function () {
             if (!profile) return;
 
             const card = document.createElement("div");
+            card.className = "person-card";
 
             card.style.display = "flex";
             card.style.alignItems = "center";
@@ -4508,18 +4553,20 @@ window.loadConfirmedFriends = async function () {
             }
 
             const details = document.createElement("div");
+            details.className = "person-details";
 
             const fullName = document.createElement("div");
+            fullName.className = "person-name";
             fullName.textContent = name;
             fullName.style.fontWeight = "bold";
 
             const username = document.createElement("div");
+            username.className = "person-username";
             username.textContent = profile.username
                 ? "@" + profile.username
                 : "";
 
             username.style.color = "#a9d8d8";
-            username.style.marginTop = "4px";
 
             
 details.appendChild(fullName);

@@ -83,3 +83,13 @@ do fluxo: novo usuário vê boas-vindas uma vez, pioneiro vê o selo,
 Supabase nem no site publicado — o SQL não foi rodado por mim e nada
 foi publicado. Se algo não aparecer, me mande print que a gente
 corrige na hora, como nas outras vezes.
+
+## Correção de alinhamento — 29/12/2026
+
+Em Encontrar pessoas, o selo verde "✓ Amigos" sobrepunha o @ da
+pessoa. Corrigido só no visual (sem mexer em lógica nem SQL): nome,
+@, selo de amizade e medalha de Pioneiro ficam empilhados na mesma
+coluna, e Denunciar/Bloquear vão para uma linha própria embaixo do
+cartão, em tamanho normal. Para aplicar, basta subir este
+`index.html` novo no repositório do Mytos — o SQL já rodado continua
+valendo, não precisa rodar de novo.
