@@ -1,4 +1,4 @@
-# Mytos — Medalha de Fundador + boas-vindas da MYTOS IA — 28/12/2026
+# Mytos — Medalha de Pioneiro + boas-vindas da MYTOS IA — 28/12/2026
 
 Pacote de lançamento para divulgar nas férias, para amigos e grupos
 de Veranópolis. Mensagens prontas em `divulgacao-veranopolis.md`.
@@ -16,12 +16,12 @@ de Veranópolis. Mensagens prontas em `divulgacao-veranopolis.md`.
 
 ## O que foi feito
 
-### 1. Medalha 🎖️ de Fundador para os 100 primeiros
+### 1. Medalha 🎖️ de Pioneiro para os 100 primeiros
 - Quem já se cadastrou ganha a medalha na **ordem de chegada**
-  (data de criação do perfil): Fundador nº 1, nº 2, e assim por diante.
+  (data de criação do perfil): Pioneiro nº 1, nº 2, e assim por diante.
 - Cadastro novo recebe o próximo número **automaticamente, no banco**,
   até completar 100. O 101º entra normal, sem medalha.
-- O selo **🎖️ Fundador nº X** aparece no perfil da pessoa, no perfil
+- O selo **🎖️ Pioneiro nº X** aparece no perfil da pessoa, no perfil
   público dela, nas publicações e comentários dela e em
   Encontrar pessoas / Meus amigos.
 - **Não dá para manipular:** o número nasce no banco (contador +
@@ -36,7 +36,7 @@ de Veranópolis. Mensagens prontas em `divulgacao-veranopolis.md`.
   e as comunidades, com botão **🌐 Explorar comunidades** e botão
   para fechar.
 - Se ela for uma das 100 primeiras, a janela anuncia a medalha:
-  "🎖️ Você é um dos 100 primeiros! Ganhou a medalha de Fundador
+  "🎖️ Você é um dos 100 primeiros! Ganhou a medalha de Pioneiro
   nº X, que fica no seu perfil para sempre."
 - **Não repete:** fica marcado no perfil (`welcome_seen_at`) e também
   no navegador. Quem já tinha conta vê uma única vez na próxima
@@ -62,10 +62,10 @@ Por isso a ordem abaixo é SQL primeiro.
 
 1. **Sua conta:** entre no Mytos. As boas-vindas da MYTOS IA abrem uma
    vez, anunciando sua medalha. Feche, saia e entre de novo: não pode
-   abrir outra vez. No seu Perfil, o selo 🎖️ Fundador aparece embaixo
+   abrir outra vez. No seu Perfil, o selo 🎖️ Pioneiro aparece embaixo
    do seu @.
 2. **Conta nova de teste:** crie uma conta nova (outro e-mail), confirme
-   se pedir, e entre. As boas-vindas abrem com o número de Fundador
+   se pedir, e entre. As boas-vindas abrem com o número de Pioneiro
    seguinte. Toque em **🌐 Explorar comunidades**: tem que ir para as
    comunidades. Saia e entre de novo: não repete.
 3. **Selo nos outros lugares:** com a conta de teste, publique algo no
@@ -73,12 +73,12 @@ Por isso a ordem abaixo é SQL primeiro.
    Encontrar pessoas e o perfil da conta de teste e confira o selo lá.
 4. **Conferir a lista (opcional):** no SQL Editor do Mytos, rode a
    consulta que está comentada no fim do `sql-medalha-fundador.txt`
-   para ver quem já é Fundador e com qual número.
+   para ver quem já é Pioneiro e com qual número.
 
 ## Aviso honesto
 
 O código foi validado aqui (sintaxe, IDs sem duplicar e teste simulado
-do fluxo: novo usuário vê boas-vindas uma vez, fundador vê o selo,
+do fluxo: novo usuário vê boas-vindas uma vez, pioneiro vê o selo,
 101º não ganha medalha), mas **não foi testado ao vivo** no seu
 Supabase nem no site publicado — o SQL não foi rodado por mim e nada
 foi publicado. Se algo não aparecer, me mande print que a gente

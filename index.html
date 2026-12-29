@@ -1750,7 +1750,7 @@ body.mytos-ia-open { overflow: hidden; }
             flex: 0 0 auto;
         }
 
-        /* ===== MEDALHA FUNDADOR + BOAS-VINDAS MYTOS IA ===== */
+        /* ===== MEDALHA PIONEIRO + BOAS-VINDAS MYTOS IA ===== */
         .founder-badge {
             display: inline-flex;
             align-items: center;
@@ -10327,8 +10327,8 @@ try {
 
 <script>
 /* ============================================================
-   MEDALHA DE FUNDADOR (100 primeiros) + BOAS-VINDAS DA MYTOS IA
-   - O número de Fundador é calculado e travado NO BANCO
+   MEDALHA DE PIONEIRO (100 primeiros) + BOAS-VINDAS DA MYTOS IA
+   - O número de Pioneiro é calculado e travado NO BANCO
      (sql-medalha-fundador.txt): o usuário não consegue se dar
      a medalha nem mudar o número.
    - Se o SQL ainda não rodou, nada quebra: sem selo e as
@@ -10361,7 +10361,7 @@ try {
         });
     }
 
-    /* Mapa id -> número de Fundador (só os 100; consulta leve).
+    /* Mapa id -> número de Pioneiro (só os 100; consulta leve).
        Erro (ex.: SQL ainda não rodado) = mapa vazio, sem quebrar. */
     window.mytosFounderMap = function (force) {
         var now = Date.now();
@@ -10397,7 +10397,7 @@ try {
         badge.className = "founder-badge" + (big ? " founder-badge-profile" : "");
         badge.dataset.founderBadge = "1";
         badge.title = "Um dos 100 primeiros a se cadastrar no Mytos";
-        badge.textContent = "🎖️ Fundador nº " + number;
+        badge.textContent = "🎖️ Pioneiro nº " + number;
         return badge;
     };
 
@@ -10521,7 +10521,7 @@ try {
                 medal.style.display = "block";
                 medal.textContent =
                     "🎖️ Você é um dos 100 primeiros! Ganhou a medalha " +
-                    "de Fundador nº " + founderNumber +
+                    "de Pioneiro nº " + founderNumber +
                     ", que fica no seu perfil para sempre. Obrigado por " +
                     "chegar no começo e ajudar a construir o Mytos.";
             } else {
