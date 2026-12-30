@@ -1889,6 +1889,53 @@ body.mytos-ia-open { overflow: hidden; }
         .invite-progress { font-weight: 700; color: #8ff5ef; }
         .invite-status { min-height: 1.2em; color: #ffe082; }
 
+
+        /* ===== ATAQUE 2 — ESQUELETOS VISUAIS (sem textos de espera) ===== */
+        .mytos-skeleton { display: grid; gap: 10px; width: 100%; }
+        .mytos-skeleton-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px; border-radius: 16px;
+            background: rgba(255,255,255,.055);
+            border: 1px solid rgba(255,255,255,.09);
+        }
+        .mytos-skeleton-card {
+            display: grid; gap: 10px; padding: 16px; border-radius: 18px;
+            background: rgba(255,255,255,.055);
+            border: 1px solid rgba(255,255,255,.09);
+        }
+        .mytos-skeleton-avatar {
+            flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%;
+        }
+        .mytos-skeleton-lines { display: grid; gap: 8px; flex: 1; min-width: 0; }
+        .mytos-skeleton-line { display: block; height: 12px; border-radius: 999px; }
+        .mytos-skeleton-line.wide { width: 88%; }
+        .mytos-skeleton-line.medium { width: 64%; }
+        .mytos-skeleton-line.short { width: 42%; }
+        .mytos-skeleton-line.title { height: 18px; width: 58%; margin: 2px auto; }
+        .mytos-skeleton-line.center { margin-left: auto; margin-right: auto; }
+        .mytos-skeleton-bubble { display: block; height: 42px; border-radius: 16px; }
+        .mytos-skeleton-bubble.left { width: 72%; justify-self: start; }
+        .mytos-skeleton-bubble.right { width: 58%; justify-self: end; }
+        .mytos-skeleton-avatar,
+        .mytos-skeleton-line,
+        .mytos-skeleton-bubble {
+            background: linear-gradient(100deg,
+                rgba(255,255,255,.10) 35%,
+                rgba(143,245,239,.28) 50%,
+                rgba(255,255,255,.10) 65%);
+            background-size: 220% 100%;
+            animation: mytosSkeletonShimmer 1.35s ease-in-out infinite;
+        }
+        @keyframes mytosSkeletonShimmer {
+            from { background-position: 120% 0; }
+            to { background-position: -120% 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mytos-skeleton-avatar,
+            .mytos-skeleton-line,
+            .mytos-skeleton-bubble { animation: none; }
+        }
+
     </style>
     
 
@@ -2702,14 +2749,14 @@ body.mytos-ia-open { overflow: hidden; }
 <!-- ÁREA DE NOTIFICAÇÕES DO MYTOS -->
 <div id="notificationsArea" style="display: none; margin-top: 20px;">
     <div id="notificationsList">
-        <p class="notifications-empty">Carregando notificações...</p>
+        <span class="mytos-skeleton" role="status" aria-label="Buscando notificações"><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span></span>
     </div>
 </div>
 <!-- FIM DA ÁREA DE NOTIFICAÇÕES -->
 
 <div id="moderationArea" style="display: none; margin-top: 20px;">
     <div id="moderationReportsList">
-        <p>Carregando denúncias...</p>
+        <span class="mytos-skeleton" role="status" aria-label="Buscando denúncias"><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span></span>
     </div>
 </div>
     </section>
@@ -2788,7 +2835,7 @@ body.mytos-ia-open { overflow: hidden; }
                 id="profileName"
                 class="profile-name"
             >
-                Carregando...
+                <span class="mytos-skeleton" role="status" aria-label="Buscando seu nome"><span class="mytos-skeleton-line title" aria-hidden="true"></span></span>
             </div>
 
 
@@ -2807,7 +2854,7 @@ body.mytos-ia-open { overflow: hidden; }
                 id="profileBio"
                 class="profile-bio"
             >
-                Carregando perfil...
+                <span class="mytos-skeleton" role="status" aria-label="Buscando seu perfil"><span class="mytos-skeleton-line wide center" aria-hidden="true"></span><span class="mytos-skeleton-line medium center" aria-hidden="true"></span></span>
             </div>
 
 
@@ -2929,7 +2976,7 @@ body.mytos-ia-open { overflow: hidden; }
                 </p>
                 <h4 style="margin-top:20px;">Pessoas bloqueadas</h4>
                 <div id="blockedUsersList">
-                    <p>Carregando bloqueios...</p>
+                    <span class="mytos-skeleton" role="status" aria-label="Buscando pessoas bloqueadas"><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span><span class="mytos-skeleton-row" aria-hidden="true"><span class="mytos-skeleton-avatar"></span><span class="mytos-skeleton-lines"><span class="mytos-skeleton-line medium"></span><span class="mytos-skeleton-line wide"></span></span></span></span>
                 </div>
                 <button
                     id="ownerModerationButton"
@@ -2971,7 +3018,7 @@ body.mytos-ia-open { overflow: hidden; }
                 id="userEmail"
                 class="welcome-email"
             >
-                Carregando...
+                <span class="mytos-skeleton" role="status" aria-label="Buscando seu e-mail"><span class="mytos-skeleton-line medium center" aria-hidden="true"></span></span>
             </p>
 
 
@@ -3079,6 +3126,52 @@ body.mytos-ia-open { overflow: hidden; }
 </div>
 
 
+
+
+<script>
+/* ATAQUE 2 — esqueletos visuais compartilhados entre os blocos de script.
+   Uso: window.mytosSetSkeleton(elemento, "Buscando publicações", "cards").
+   O esqueleto some sozinho quando o código existente coloca o conteúdo real
+   (textContent, innerHTML ou replaceChildren), sem mudar nenhuma consulta. */
+window.mytosSkeletonHTML = function (label, variant) {
+    var safeLabel = String(label || "Buscando conteúdo")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    var row = '<span class="mytos-skeleton-row" aria-hidden="true">' +
+        '<span class="mytos-skeleton-avatar"></span>' +
+        '<span class="mytos-skeleton-lines">' +
+        '<span class="mytos-skeleton-line medium"></span>' +
+        '<span class="mytos-skeleton-line wide"></span>' +
+        '</span></span>';
+    var card = '<span class="mytos-skeleton-card" aria-hidden="true">' +
+        '<span class="mytos-skeleton-line medium"></span>' +
+        '<span class="mytos-skeleton-line wide"></span>' +
+        '<span class="mytos-skeleton-line short"></span></span>';
+    var body;
+    if (variant === "cards") {
+        body = card + card;
+    } else if (variant === "messages") {
+        body = '<span class="mytos-skeleton-bubble left" aria-hidden="true"></span>' +
+               '<span class="mytos-skeleton-bubble right" aria-hidden="true"></span>' +
+               '<span class="mytos-skeleton-bubble left" aria-hidden="true"></span>';
+    } else if (variant === "lines") {
+        body = '<span class="mytos-skeleton-line wide center" aria-hidden="true"></span>' +
+               '<span class="mytos-skeleton-line medium center" aria-hidden="true"></span>';
+    } else if (variant === "inline") {
+        body = '<span class="mytos-skeleton-line medium center" aria-hidden="true"></span>';
+    } else if (variant === "title") {
+        body = '<span class="mytos-skeleton-line title" aria-hidden="true"></span>';
+    } else {
+        body = row + row + row;
+    }
+    return '<span class="mytos-skeleton" role="status" aria-label="' +
+        safeLabel + '">' + body + '</span>';
+};
+window.mytosSetSkeleton = function (element, label, variant) {
+    if (!element) return;
+    element.innerHTML = window.mytosSkeletonHTML(label, variant);
+};
+</script>
 
 <script>
 
@@ -3886,7 +3979,7 @@ window.loadFriends = async function () {
         return;
     }
 
-    friendsList.textContent = "Carregando usuários...";
+    window.mytosSetSkeleton(friendsList, "Buscando pessoas", "list");
 
     try {
         const {
@@ -4313,8 +4406,7 @@ window.loadReceivedRequests = async function () {
         return;
     }
 
-    receivedRequests.textContent =
-        "Carregando solicitações...";
+    window.mytosSetSkeleton(receivedRequests, "Buscando solicitações", "list");
 
     try {
         const {
@@ -4503,7 +4595,7 @@ window.loadConfirmedFriends = async function () {
 
     if (!list) return;
 
-    list.textContent = "Carregando amigos...";
+    window.mytosSetSkeleton(list, "Buscando amigos", "list");
 
     try {
         const {
@@ -4889,7 +4981,7 @@ window.mytosCommunityThumb = function (community) {
 window.loadCommunities = async function () {
     if (!communitiesList) return;
 
-    communitiesList.textContent = "Carregando comunidades...";
+    window.mytosSetSkeleton(communitiesList, "Buscando comunidades", "cards");
 
     try {
         const { data, error } = await mytosCommunityQuery(
@@ -5138,10 +5230,10 @@ window.openCommunity = async function (communityId) {
     if (typeof window.mytosRenderCommunityCover === "function") {
         window.mytosRenderCommunityCover(null, false);
     }
-    communityDetailName.textContent = "Carregando...";
+    window.mytosSetSkeleton(communityDetailName, "Buscando comunidade", "title");
     communityDetailDescription.textContent = "";
-    communityMemberCount.textContent = "Carregando participantes...";
-    communityPostsList.textContent = "Carregando publicações...";
+    window.mytosSetSkeleton(communityMemberCount, "Buscando participantes", "inline");
+    window.mytosSetSkeleton(communityPostsList, "Buscando publicações da comunidade", "cards");
 
     try {
         const {
@@ -5331,7 +5423,7 @@ communityMembershipButton.addEventListener(
 /* CARREGAR PUBLICAÇÕES DA COMUNIDADE */
 
 async function loadMytosCommunityPosts(communityId) {
-    communityPostsList.textContent = "Carregando publicações...";
+    window.mytosSetSkeleton(communityPostsList, "Buscando publicações da comunidade", "cards");
 
     const {
         data: posts,
@@ -6460,8 +6552,7 @@ window.mytosRelativeTime = function (isoDate) {
 
 async function loadPosts(profileUserId = null) {
 
-    postsList.innerHTML =
-        "<div class='status'>Carregando publicações...</div>";
+    window.mytosSetSkeleton(postsList, "Buscando publicações", "cards");
     const {
         data: sessionData,
         error: sessionError
@@ -7765,7 +7856,7 @@ window.loadMyCommunities = async function () {
   const list = document.getElementById("myCommunitiesList");
   if (!list) return;
 
-  list.textContent = "Carregando suas comunidades...";
+  window.mytosSetSkeleton(list, "Buscando suas comunidades", "cards");
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -7913,7 +8004,7 @@ heading.textContent = "Perfil";
 profileView.appendChild(heading);
 
 const content = document.createElement("div");
-content.textContent = "Carregando perfil...";
+window.mytosSetSkeleton(content, "Buscando perfil", "lines");
 profileView.appendChild(content);
 
     try {
@@ -8041,7 +8132,7 @@ backButton.addEventListener("click", function () {
         postsHeading.style.marginTop = "28px";
 
         const postsArea = document.createElement("div");
-        postsArea.textContent = "Carregando publicações...";
+        window.mytosSetSkeleton(postsArea, "Buscando publicações", "cards");
 
         content.append(
             avatar,
@@ -8131,7 +8222,7 @@ if (area.parentElement !== panel) {
 
 area.style.display = "block";
 
-    area.innerHTML = "<p>Carregando suas conversas...</p>";
+    window.mytosSetSkeleton(area, "Buscando suas conversas", "list");
 
     try {
         const { data: sessionData, error: sessionError } =
@@ -8402,7 +8493,7 @@ window.openConversationScreen = async function (conversationId, friendName) {
         "padding:12px;margin-top:16px;border-radius:12px;" +
         "background:rgba(0,0,0,.15);";
 
-    history.textContent = "Carregando mensagens...";
+    window.mytosSetSkeleton(history, "Buscando mensagens", "messages");
 
     const input = document.createElement("textarea");
     input.id = "mytosMessageInput";
@@ -8420,7 +8511,7 @@ window.openConversationScreen = async function (conversationId, friendName) {
     
 const notice = document.createElement("p");
 notice.style.color = "#a9d8d8";
-notice.textContent = "Carregando histórico...";
+window.mytosSetSkeleton(notice, "Buscando histórico da conversa", "lines");
 screen.appendChild(notice);
 
 const supabase = window.supabaseClient;
@@ -8435,7 +8526,7 @@ input.disabled = true;
 sendButton.disabled = true;
 
 async function loadConversationHistory() {
-    history.textContent = "Carregando mensagens...";
+    window.mytosSetSkeleton(history, "Buscando mensagens", "messages");
 
     const { data, error } = await supabase
         .from("messages")
@@ -10232,7 +10323,7 @@ try {
             list.textContent = "Área restrita ao dono do Mytos.";
             return;
         }
-        list.textContent = "Carregando denúncias...";
+        window.mytosSetSkeleton(list, "Buscando denúncias", "list");
         try {
             var result = await client()
                 .from("reports")
