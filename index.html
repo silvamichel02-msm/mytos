@@ -1845,6 +1845,50 @@ body.mytos-ia-open { overflow: hidden; }
             cursor: pointer;
         }
 
+        /* ===== CONVITE / EMBAIXADOR + CONTADOR DE PIONEIROS ===== */
+        .pioneer-counter {
+            margin: 16px auto 4px; padding: 12px 14px;
+            border-radius: 16px; max-width: 420px;
+            background: rgba(255,193,7,.13);
+            border: 1px solid rgba(255,193,7,.55);
+            color: #ffe082; font-weight: 700; line-height: 1.45;
+            text-align: center;
+        }
+        .invite-note {
+            margin: 10px auto 0; max-width: 420px; text-align: center;
+            color: #8ff5ef; font-weight: 600; line-height: 1.45;
+        }
+        .ambassador-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            margin-top: 6px; margin-left: 6px; padding: 3px 10px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(25,194,184,.30), rgba(53,198,192,.16));
+            border: 1px solid rgba(143,245,239,.65);
+            color: #8ff5ef; font-size: 12.5px; font-weight: 700;
+            line-height: 1.35; white-space: normal; max-width: 100%;
+            box-sizing: border-box; overflow-wrap: anywhere;
+        }
+        .ambassador-badge-profile { font-size: 14px; padding: 5px 14px; margin-left: 0; }
+        #profileAmbassadorBadge { text-align: center; min-height: 0; }
+        #profileAmbassadorBadge:empty { display: none; }
+        .invite-card {
+            margin: 22px 0 4px; padding: 16px; text-align: left;
+            border-radius: 18px;
+            background: rgba(25,194,184,.10);
+            border: 1px solid rgba(143,245,239,.35);
+        }
+        .invite-card h3 { margin: 0 0 6px; }
+        .invite-card p { color: #d7f2f0; line-height: 1.5; margin: 6px 0; }
+        .invite-link-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .invite-link-row input {
+            flex: 1 1 200px; min-width: 0; padding: 11px;
+            border-radius: 10px; border: 1px solid rgba(255,255,255,.35);
+            background: rgba(255,255,255,.08); color: #fff;
+        }
+        .invite-link-row button { width: auto; flex: 1 1 130px; margin: 0; }
+        .invite-progress { font-weight: 700; color: #8ff5ef; }
+        .invite-status { min-height: 1.2em; color: #ffe082; }
+
     </style>
     
 
@@ -1907,6 +1951,12 @@ body.mytos-ia-open { overflow: hidden; }
             <strong>🔔 Sem algoritmo</strong>
             <span>Você vê quem você segue, na ordem</span>
         </div>
+
+        <div id="pioneerCounter" class="pioneer-counter" aria-live="polite">
+            🎖️ Os 100 primeiros ganham a medalha de Pioneiro no perfil.
+        </div>
+
+        <p id="inviteNote" class="invite-note" style="display:none;"></p>
 
         <button id="coverCreate" type="button">
             Criar conta grátis
@@ -2751,6 +2801,7 @@ body.mytos-ia-open { overflow: hidden; }
 
 
             <div id="profileFounderBadge" aria-live="polite"></div>
+            <div id="profileAmbassadorBadge" aria-live="polite"></div>
 
             <div
                 id="profileBio"
@@ -2766,6 +2817,29 @@ body.mytos-ia-open { overflow: hidden; }
             >
                 Editar perfil
             </button>
+
+            <!-- CONVITE / SELO EMBAIXADOR -->
+            <div id="inviteCard" class="invite-card" style="display:none;">
+                <h3>🌟 Convide e vire Embaixador</h3>
+                <p>Compartilhe seu link de convite. Quando 3 amigos
+                   se cadastrarem por ele, você ganha o selo
+                   <strong>🌟 Embaixador</strong> no perfil, para sempre.
+                   Quem entra pelo seu link já recebe seu pedido de
+                   amizade para aceitar.</p>
+                <p id="inviteProgress" class="invite-progress"></p>
+                <div class="invite-link-row">
+                    <input id="inviteLinkInput" type="text" readonly
+                           aria-label="Seu link de convite">
+                    <button id="inviteShareButton" type="button">
+                        Compartilhar convite
+                    </button>
+                    <button id="inviteCopyButton" type="button"
+                            class="secondary-button">
+                        Copiar link
+                    </button>
+                </div>
+                <p id="inviteStatus" class="invite-status" aria-live="polite"></p>
+            </div>
 
 
             <!-- ==================================
@@ -6053,7 +6127,24 @@ signupForm.addEventListener("submit", async function (event) {
                     username: username,
                     birth_date: birthDate,
                     terms_accepted_at: new Date().toISOString(),
-                    terms_version: "2026-12-28"
+                    terms_version: "2026-12-28",
+                    invited_by_username:
+                        (function () {
+                            var fromUrl = "";
+                            try {
+                                fromUrl = (new URLSearchParams(
+                                    window.location.search
+                                ).get("convite") || "").trim().toLowerCase();
+                            } catch (e) {}
+                            var saved = "";
+                            try {
+                                saved = (localStorage.getItem(
+                                    "mytos_invite_username"
+                                ) || "").trim().toLowerCase();
+                            } catch (e) {}
+                            var who = fromUrl || saved;
+                            return /^[a-z0-9_]{3,30}$/.test(who) ? who : "";
+                        })()
                 }
             }
         });
@@ -10367,6 +10458,7 @@ try {
         <div id="welcomeMedal" class="welcome-medal"></div>
         <div class="welcome-actions">
             <button id="welcomeExploreButton" type="button">🌐 Explorar comunidades</button>
+            <button id="welcomeInviteButton" type="button" class="secondary-button">🌟 Convidar amigos e virar Embaixador</button>
             <button id="welcomeCloseButton" type="button" class="secondary-button">Começar a usar</button>
         </div>
     </div>
@@ -10705,6 +10797,398 @@ try {
                 if (user) {
                     founderMapPromise = null;
                     setTimeout(function () { checkWelcome(user); }, 300);
+                }
+            });
+        }
+    });
+})();
+</script>
+
+
+<script>
+/* ============================================================
+   CONVITE + SELO EMBAIXADOR + CONTADOR DE PIONEIROS (29/12/2026)
+   - Contador da capa: RPC pública que devolve SÓ o número de
+     medalhas restantes (sem listar usuários). Sem o SQL novo,
+     a capa mantém o texto genérico e nada quebra.
+   - Convite: link ?convite=<username>. Quem se cadastra grava
+     quem convidou nos metadados do Auth; o BANCO resolve e
+     trava (sql-convite-embaixador.txt) — a tela não manda no
+     invited_by e ninguém muda depois.
+   - Selo 🌟 Embaixador: calculado no banco por contagem de
+     convidados (3+). Aqui só mostramos.
+   ============================================================ */
+(function () {
+    "use strict";
+
+    var ambassadorMapPromise = null;
+    var ambassadorMapAt = 0;
+    var ownInviteLink = "";
+    var ownCheckedFor = null;
+
+    function waitClient() {
+        return new Promise(function (resolve) {
+            var tries = 0;
+            (function check() {
+                if (window.supabaseClient || tries > 80) {
+                    resolve(window.supabaseClient || null);
+                    return;
+                }
+                tries++;
+                setTimeout(check, 125);
+            })();
+        });
+    }
+
+    /* ---------- textos puros (exportados para teste) ---------- */
+    window.mytosPioneerCounterText = function (remaining) {
+        var n = Number(remaining);
+        if (!isFinite(n)) return null;
+        n = Math.max(0, Math.min(100, Math.floor(n)));
+        if (n === 0) {
+            return "🎖️ As 100 medalhas de Pioneiro já foram entregues.";
+        }
+        if (n === 1) {
+            return "🎖️ Resta só 1 medalha de Pioneiro! " +
+                   "Cadastre-se e garanta a sua no perfil.";
+        }
+        return "🎖️ Restam " + n + " medalhas de Pioneiro. " +
+               "Os 100 primeiros ganham o selo no perfil, para sempre.";
+    };
+
+    window.mytosInviteProgressText = function (count) {
+        var n = Number(count);
+        if (!isFinite(n) || n < 0) return "";
+        n = Math.floor(n);
+        if (n >= 3) {
+            return "🌟 Você já é Embaixador! " + n +
+                   (n === 1 ? " amigo entrou" : " amigos entraram") +
+                   " pelo seu convite. Continue convidando.";
+        }
+        return n + " de 3 convites para ganhar o selo 🌟 Embaixador.";
+    };
+
+    window.mytosInviteLinkFor = function (username) {
+        var who = String(username || "").trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,30}$/.test(who)) return "";
+        return "https://meumytos.com.br/?convite=" +
+               encodeURIComponent(who);
+    };
+
+    window.mytosInviteShareText = function (link) {
+        return "Oi! Criei minha conta no MYTOS, uma rede social " +
+               "de comunidade, sem ruído. Entra pelo meu convite " +
+               "e já chega com meu pedido de amizade: " + link;
+    };
+
+    /* ---------- contador público na capa ---------- */
+    async function loadPioneerCounter() {
+        var el = document.getElementById("pioneerCounter");
+        if (!el) return;
+        try {
+            var sb = await waitClient();
+            if (!sb || !sb.rpc) return;
+            var result = await sb.rpc("mytos_pioneer_remaining");
+            if (result.error) return; /* SQL novo ainda não rodou */
+            var text = window.mytosPioneerCounterText(result.data);
+            if (text) el.textContent = text;
+        } catch (e) { /* capa segue com o texto genérico */ }
+    }
+    window.mytosLoadPioneerCounter = loadPioneerCounter;
+
+    /* ---------- quem convidou (link recebido) ---------- */
+    function captureInviteFromUrl() {
+        var who = "";
+        try {
+            who = (new URLSearchParams(window.location.search)
+                .get("convite") || "").trim().toLowerCase();
+        } catch (e) {}
+        if (/^[a-z0-9_]{3,30}$/.test(who)) {
+            try {
+                localStorage.setItem("mytos_invite_username", who);
+            } catch (e) {}
+        } else {
+            try {
+                who = (localStorage.getItem("mytos_invite_username") || "")
+                    .trim().toLowerCase();
+            } catch (e) { who = ""; }
+            if (!/^[a-z0-9_]{3,30}$/.test(who)) who = "";
+        }
+        var note = document.getElementById("inviteNote");
+        if (note && who) {
+            note.textContent = "🌟 Você foi convidado por @" + who +
+                ". Crie sua conta e já chegue com um amigo esperando.";
+            note.style.display = "block";
+        }
+        return who;
+    }
+    window.mytosCaptureInvite = captureInviteFromUrl;
+
+    /* ---------- selo Embaixador ---------- */
+    window.mytosAmbassadorMap = function (force) {
+        var now = Date.now();
+        if (!force && ambassadorMapPromise &&
+                now - ambassadorMapAt < 60000) {
+            return ambassadorMapPromise;
+        }
+        ambassadorMapAt = now;
+        ambassadorMapPromise = (async function () {
+            var map = new Map();
+            try {
+                var sb = await waitClient();
+                if (!sb || !sb.rpc) return map;
+                var result = await sb.rpc("mytos_ambassador_ids");
+                if (result.error) return map;
+                (result.data || []).forEach(function (row) {
+                    if (row && row.user_id &&
+                            Number(row.invite_count) >= 3) {
+                        map.set(row.user_id, Number(row.invite_count));
+                    }
+                });
+            } catch (e) { /* sem selo, sem quebrar a tela */ }
+            return map;
+        })();
+        return ambassadorMapPromise;
+    };
+
+    window.mytosAmbassadorBadgeElement = function (count, big) {
+        var badge = document.createElement("span");
+        badge.className = "ambassador-badge" +
+            (big ? " ambassador-badge-profile" : "");
+        badge.dataset.ambassadorBadge = "1";
+        badge.title = "Convidou 3 ou mais amigos para o Mytos";
+        badge.textContent = "🌟 Embaixador";
+        return badge;
+    };
+
+    async function addAmbassadorBadge(container, userId) {
+        if (!container || !userId) return;
+        if (container.querySelector("[data-ambassador-badge]")) return;
+        var map = await window.mytosAmbassadorMap();
+        var count = map.get(userId);
+        if (!count) return;
+        if (container.querySelector("[data-ambassador-badge]")) return;
+        container.appendChild(
+            window.mytosAmbassadorBadgeElement(count, false)
+        );
+    }
+    window.mytosAmbassadorAddBadge = addAmbassadorBadge;
+
+    /* Envolve os mesmos ganchos do pacote legal (já envolvidos
+       pela medalha de Pioneiro): só acrescenta o selo. */
+    function wrapEnhancer(name, decorate) {
+        var original = window[name];
+        if (typeof original !== "function" ||
+                original.__ambassadorWrapped) return;
+        var wrapped = async function () {
+            var result = await original.apply(this, arguments);
+            try { await decorate.apply(null, arguments); } catch (e) {}
+            return result;
+        };
+        wrapped.__ambassadorWrapped = true;
+        window[name] = wrapped;
+    }
+
+    function installAmbassadorHooks() {
+        wrapEnhancer("mytosLegalEnhancePerson", function (card, profile) {
+            if (!card || !profile) return;
+            var details = card.children && card.children[1]
+                ? card.children[1] : card;
+            return addAmbassadorBadge(details, profile.id);
+        });
+        wrapEnhancer("mytosLegalEnhancePost", function (card, post) {
+            if (!card || !post) return;
+            var head = card.querySelector(".post-head-text") || card;
+            return addAmbassadorBadge(head, post.user_id);
+        });
+        wrapEnhancer("mytosLegalEnhanceComment", function (item, comment) {
+            if (!item || !comment) return;
+            return addAmbassadorBadge(item, comment.user_id);
+        });
+        wrapEnhancer("mytosLegalEnhanceCommunityPost",
+            function (card, post) {
+                if (!card || !post) return;
+                var head = card.querySelector(".post-head-text") || card;
+                return addAmbassadorBadge(head, post.user_id);
+            });
+        wrapEnhancer("mytosLegalEnhancePublicProfile",
+            function (container, profile) {
+                if (!container || !profile) return;
+                var wrap = document.createElement("div");
+                wrap.style.textAlign = "center";
+                var bio = container.children && container.children[3]
+                    ? container.children[3] : null;
+                if (bio) container.insertBefore(wrap, bio);
+                else container.appendChild(wrap);
+                return addAmbassadorBadge(wrap, profile.id);
+            });
+    }
+
+    /* ---------- compartilhar / copiar ---------- */
+    function setInviteStatus(text) {
+        var el = document.getElementById("inviteStatus");
+        if (el) el.textContent = text || "";
+    }
+
+    async function copyInviteLink() {
+        if (!ownInviteLink) return false;
+        try {
+            await navigator.clipboard.writeText(ownInviteLink);
+            setInviteStatus("Link copiado! Cole onde quiser. 🌟");
+            return true;
+        } catch (e) {
+            var input = document.getElementById("inviteLinkInput");
+            if (input) {
+                input.focus();
+                input.select();
+                try {
+                    document.execCommand("copy");
+                    setInviteStatus("Link copiado! Cole onde quiser. 🌟");
+                    return true;
+                } catch (e2) {}
+            }
+            setInviteStatus("Copie o link acima e compartilhe. 🌟");
+            return false;
+        }
+    }
+    window.mytosCopyInviteLink = copyInviteLink;
+
+    async function shareInvite() {
+        if (!ownInviteLink) {
+            setInviteStatus("Entre na sua conta para gerar seu convite.");
+            return;
+        }
+        var text = window.mytosInviteShareText(ownInviteLink);
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "Convite para o Mytos",
+                    text: text,
+                    url: ownInviteLink
+                });
+                return;
+            } catch (e) {
+                if (e && e.name === "AbortError") return;
+            }
+        }
+        await copyInviteLink();
+    }
+    window.mytosShareInvite = shareInvite;
+
+    /* ---------- meu convite, progresso e selo próprio ---------- */
+    async function loadOwnInvite(user) {
+        if (!user || ownCheckedFor === user.id) return;
+        ownCheckedFor = user.id;
+        var sb = await waitClient();
+        if (!sb) { ownCheckedFor = null; return; }
+
+        var username = "";
+        try {
+            var result = await sb
+                .from("profiles")
+                .select("username")
+                .eq("id", user.id)
+                .maybeSingle();
+            if (!result.error && result.data) {
+                username = result.data.username || "";
+            }
+        } catch (e) {}
+        if (!username && user.user_metadata) {
+            username = user.user_metadata.username || "";
+        }
+
+        ownInviteLink = window.mytosInviteLinkFor(username);
+        var card = document.getElementById("inviteCard");
+        var input = document.getElementById("inviteLinkInput");
+        if (card && ownInviteLink) {
+            card.style.display = "block";
+            if (input) input.value = ownInviteLink;
+        }
+
+        /* progresso + selo próprio (contagem feita no banco) */
+        var progress = document.getElementById("inviteProgress");
+        var holder = document.getElementById("profileAmbassadorBadge");
+        try {
+            var rpc = await sb.rpc("mytos_my_invite_progress");
+            if (!rpc.error) {
+                var count = Number(rpc.data) || 0;
+                if (progress) {
+                    progress.textContent =
+                        window.mytosInviteProgressText(count);
+                }
+                if (holder) {
+                    holder.replaceChildren();
+                    if (count >= 3) {
+                        holder.appendChild(
+                            window.mytosAmbassadorBadgeElement(count, true)
+                        );
+                    }
+                }
+                return;
+            }
+        } catch (e) {}
+        /* SQL novo ainda não rodou: convite aparece, sem contagem */
+        if (progress) {
+            progress.textContent =
+                "Convide 3 amigos pelo seu link para ganhar o selo " +
+                "🌟 Embaixador.";
+        }
+    }
+    window.mytosLoadOwnInvite = loadOwnInvite;
+
+    document.addEventListener("DOMContentLoaded", async function () {
+        captureInviteFromUrl();
+        loadPioneerCounter();
+        installAmbassadorHooks();
+
+        var shareBtn = document.getElementById("inviteShareButton");
+        if (shareBtn) shareBtn.addEventListener("click", shareInvite);
+        var copyBtn = document.getElementById("inviteCopyButton");
+        if (copyBtn) copyBtn.addEventListener("click", copyInviteLink);
+        var welcomeBtn = document.getElementById("welcomeInviteButton");
+        if (welcomeBtn) {
+            welcomeBtn.addEventListener("click", async function () {
+                if (!ownInviteLink) {
+                    var sb0 = await waitClient();
+                    try {
+                        var s0 = await sb0.auth.getSession();
+                        var u0 = s0 && s0.data && s0.data.session
+                            ? s0.data.session.user : null;
+                        if (u0) await loadOwnInvite(u0);
+                    } catch (e) {}
+                }
+                shareInvite();
+            });
+        }
+
+        var sb = await waitClient();
+        if (!sb || !sb.auth) return;
+        installAmbassadorHooks();
+        try {
+            var session = await sb.auth.getSession();
+            var user = session && session.data && session.data.session
+                ? session.data.session.user : null;
+            if (user) loadOwnInvite(user);
+        } catch (e) {}
+
+        if (sb.auth.onAuthStateChange) {
+            sb.auth.onAuthStateChange(function (event, session) {
+                if (event === "SIGNED_OUT") {
+                    ownCheckedFor = null;
+                    ownInviteLink = "";
+                    ambassadorMapPromise = null;
+                    var card = document.getElementById("inviteCard");
+                    if (card) card.style.display = "none";
+                    var holder =
+                        document.getElementById("profileAmbassadorBadge");
+                    if (holder) holder.replaceChildren();
+                    loadPioneerCounter();
+                    return;
+                }
+                var user = session ? session.user : null;
+                if (user) {
+                    ambassadorMapPromise = null;
+                    setTimeout(function () { loadOwnInvite(user); }, 300);
                 }
             });
         }

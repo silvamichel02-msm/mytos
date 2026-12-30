@@ -93,3 +93,64 @@ coluna, e Denunciar/Bloquear vão para uma linha própria embaixo do
 cartão, em tamanho normal. Para aplicar, basta subir este
 `index.html` novo no repositório do Mytos — o SQL já rodado continua
 valendo, não precisa rodar de novo.
+
+## Convite + selo Embaixador + contador — 29/12/2026
+
+Acréscimo pedido em 29/12 ("Sim! Por gentileza"), para viralizar:
+
+### O que entrou
+1. **Contador na capa do visitante:** "🎖️ Restam X medalhas de
+   Pioneiro", ao vivo. Quando acabarem: "As 100 medalhas de
+   Pioneiro já foram entregues". A consulta devolve **só o
+   número** — não lista usuários nem abre dado pessoal.
+2. **Link de convite próprio:** `meumytos.com.br/?convite=<seu @>`,
+   com cartão no seu Perfil (compartilhar/copiar) e botão também
+   nas boas-vindas da MYTOS IA. Quem abre o link vê na capa
+   "Você foi convidado por @..." e, ao se cadastrar, o banco
+   registra quem convidou — **não dá para manipular nem trocar
+   depois**, nem mexendo direto na tabela.
+3. **Selo 🌟 Embaixador:** com 3 amigos cadastrados pelo seu link,
+   o selo aparece no seu perfil, publicações, comentários e
+   listas. No cartão de convite você vê seu progresso ("X de 3").
+   O selo é contagem do banco: ninguém se dá o selo. Se um
+   convidado excluir a conta, a contagem cai.
+4. **Amigo esperando:** quem entra pelo seu link já recebe seu
+   **pedido de amizade pendente** para aceitar (amizade não é
+   forçada). Se já houver pedido/amizade ou bloqueio, nada é
+   criado.
+
+### Ordem de subida (desta vez)
+1. **SQL novo primeiro:** Supabase do **Mytos** → SQL Editor →
+   apague tudo → cole o `sql-convite-embaixador.txt` inteiro →
+   **Run** → **Success**. Pode rodar de novo sem medo. O SQL da
+   medalha que você já rodou continua valendo.
+2. **Depois o site:** suba este `index.html` no repositório do
+   **Mytos** (não o do Estude com a Bella).
+3. Se subir o site antes do SQL, nada quebra: a capa mostra o
+   texto genérico das medalhas e o cartão de convite aparece sem
+   a contagem — mas convite só conta depois do SQL rodado.
+
+### Como testar
+1. **Capa:** saia da conta e abra o meumytos.com.br: o contador
+   tem que mostrar quantas medalhas restam (100 menos as já
+   entregues).
+2. **Seu convite:** entre, abra o Perfil e confira o cartão
+   "🌟 Convide e vire Embaixador", seu link e o progresso.
+3. **Conta nova pelo link:** abra seu link numa janela anônima,
+   crie uma conta de teste e entre: ela tem que receber seu
+   pedido de amizade, e seu progresso sobe 1. Com 3 contas de
+   teste pelo link, seu selo 🌟 Embaixador aparece.
+4. **Boas-vindas:** conta nova vê o botão "🌟 Convidar amigos e
+   virar Embaixador" na janela da MYTOS IA.
+
+### Limites honestos
+Validado aqui (sintaxe dos 8 scripts, 168 IDs sem duplicar e
+teste simulado: contador com 97 restantes, convite recebido,
+progresso 2 de 3, selo liberando no 3º convite e sem duplicar),
+mas **não testado ao vivo** no seu Supabase — o SQL novo não foi
+rodado por mim e nada foi publicado. Conta falsa criada só para
+ganhar selo é um risco de qualquer programa de convite; a trava
+aqui é que cada convite precisa ser um cadastro real, com
+e-mail confirmado pelo fluxo atual. Se o @ de quem convida
+mudar, o link antigo com o @ velho deixa de contar — compartilhe
+o link novo do cartão no Perfil.
